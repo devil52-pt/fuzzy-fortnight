@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="交互式动画讲解观念论(Idealism):先澄清中文「理想主义」的歧义,再用感官剥离实验讲清贝克莱与康德为什么认为我们只能认识现象。">
+<title>观念论 · 感官剥离实验室</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💠</text></svg>">
+<style>
+:root{
+  --bg:#0b0f1a;
+  --panel:rgba(232,240,255,.04);
+  --line:rgba(143,180,217,.18);
+  --txt:#e8f0ff;
+  --dim:#9db0c8;
+  --dim2:#6b7f99;
+  --blue:#7ba8d4;
+  --violet:#a89ad4;
+  --silver:#e0ecff;
+  --mint:#8fbfae;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+[hidden]{display:none!important;}
+html{scroll-behavior:smooth;}
+body{
+  min-height:100vh; display:flex; flex-direction:column; color:var(--txt); line-height:1.75;
+  font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,sans-serif;
+  background:
+    radial-gradient(860px 540px at 78% -8%, rgba(123,168,212,.17), transparent 62%),
+    radial-gradient(700px 520px at 4% 106%, rgba(168,154,212,.14), transparent 62%),
+    var(--bg);
+}
+.hero,main,.navbar,.footnote{position:relative; z-index:1;}
+.hero{padding:34px 20px 10px; text-align:center;}
+.hero h1{font-size:clamp(30px,5.6vw,48px); font-weight:800; letter-spacing:.1em;
+  background:linear-gradient(96deg,#e0ecff,#7ba8d4 52%,#a89ad4);
+  -webkit-background-clip:text; background-clip:text; color:transparent;}
+.hero .sub{margin-top:8px; color:var(--dim); font-size:15px;}
+.hero .meta{margin-top:14px; display:flex; gap:8px; justify-content:center; flex-wrap:wrap;}
+.tag{font-size:12px; padding:4px 11px; border-radius:999px; border:1px solid var(--line); color:var(--blue); background:rgba(123,168,212,.06); font-family:ui-monospace,Consolas,monospace;}
+.prog{position:relative; height:4px; margin:22px auto 10px; width:min(760px,92%); background:rgba(123,168,212,.14); border-radius:99px; overflow:hidden;}
+#prog-fill{height:100%; width:0; background:linear-gradient(90deg,var(--blue),var(--violet)); transition:width .5s ease;}
+#nav-dots{display:flex; gap:7px; justify-content:center; flex-wrap:wrap; margin:8px auto 4px; max-width:780px;}
+.dot{width:29px; height:29px; border-radius:8px; border:1px solid var(--line); background:rgba(11,15,26,.85); color:var(--dim2);
+  font:600 12.5px ui-monospace,Consolas,monospace; cursor:pointer; transition:.2s;}
+.dot:hover{transform:translateY(-2px); color:var(--blue);}
+.dot.on{background:var(--blue); color:#0a0e17; border-color:var(--blue);}
+.dot.done{background:rgba(123,168,212,.15); border-color:rgba(123,168,212,.42); color:var(--blue);}
+main{flex:1; width:min(960px,94%); margin:0 auto; padding:10px 0 30px;}
+.chapter{display:none;}
+.chapter.active{display:block; animation:fadeUp .45s ease;}
+@keyframes fadeUp{from{opacity:0; transform:translateY(14px);} to{opacity:1; transform:none;}}
+.ch-head{display:flex; align-items:baseline; gap:12px; margin:28px 0 14px;}
+.ch-num{font:700 19px ui-monospace,Consolas,monospace; color:var(--blue);}
+.ch-head h2{font-size:clamp(20px,3.4vw,26px);}
+.card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:20px 22px; margin-bottom:16px;}
+.card p{margin:8px 0;}
+.lead{font-size:17px;}
+b,strong{color:#fff;}
+.hl{color:var(--blue);} .hl-v{color:var(--violet);} .hl-s{color:var(--silver);}
+.dim{color:var(--dim);} .dim2{color:var(--dim2); font-size:13px; margin-top:8px;}
+.quote{border-left:2px solid var(--blue); padding:6px 0 6px 16px; margin:14px 0; font-size:16px; color:#f2f7ff;}
+.quote cite{display:block; margin-top:6px; font-size:12.5px; color:var(--dim2); font-style:normal;}
+.insight{border-left:2px solid var(--blue); background:rgba(123,168,212,.07); padding:12px 16px; border-radius:0 10px 10px 0; margin:14px 0 0; font-size:15px;}
+.insight.violet{border-color:var(--violet); background:rgba(168,154,212,.09);}
+.insight.warn{border-color:#c08a6a; background:rgba(192,138,106,.08);}
+.insight.mint{border-color:var(--mint); background:rgba(143,191,174,.08);}
+.btn{border:1px solid var(--line); background:rgba(11,15,26,.85); color:var(--txt); padding:9px 17px;
+  border-radius:9px; font-size:14px; cursor:pointer; transition:.18s; font-family:inherit;}
+.btn:hover:not(:disabled){border-color:var(--blue); color:var(--blue);}
+.btn:disabled{opacity:.35; cursor:not-allowed;}
+.btn.primary{background:linear-gradient(90deg,#3f6f9e,#8fb4d9); border:none; color:#0a0e17; font-weight:700;}
+.btn.primary:hover:not(:disabled){filter:brightness(1.1); color:#0a0e17;}
+.chip{border:1px solid var(--line); background:rgba(11,15,26,.8); color:var(--dim); padding:6px 13px;
+  border-radius:999px; font-size:13px; cursor:pointer; transition:.15s; font-family:inherit;}
+.chip:hover{border-color:var(--blue); color:var(--blue);}
+.chip.on{background:var(--blue); color:#0a0e17; border-color:var(--blue); font-weight:700;}
+.controls{display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:14px;}
+.status{font:600 14px "PingFang SC","Microsoft YaHei",sans-serif; color:var(--dim); margin-top:12px; min-height:22px;}
+.status.ok{color:var(--mint);} .status.warn{color:#c9a26a;} .status.blue{color:var(--blue);}
+.pill{display:inline-block; font:600 13px ui-monospace,Consolas,monospace; padding:6px 12px; border-radius:8px;
+  border:1px solid var(--line); background:rgba(11,15,26,.8); color:var(--dim);}
+.pill b{color:var(--blue);}
+/* ---------- 场景 ---------- */
+.stage{position:relative; width:100%; border:1px solid var(--line); border-radius:14px; overflow:hidden; background:#0e1420;}
+.ide-scene{position:relative; width:100%; height:clamp(240px,40vw,330px); overflow:hidden;
+  transition:filter .25s linear;}
+.sky{position:absolute; inset:0; background:linear-gradient(180deg,#1e4a6b 0%,#3f7fa8 45%,#6aa8c8 100%);}
+.ground{position:absolute; left:0; right:0; bottom:0; height:26%; background:linear-gradient(180deg,#4a5f4a,#2c3a2c);}
+.apple-wrap{position:absolute; left:50%; top:52%; transform:translate(-50%,-50%); width:clamp(120px,22vw,180px);}
+.apple-wrap svg{width:100%; height:auto; display:block;}
+.data-layer{position:absolute; inset:0; pointer-events:none; opacity:0; transition:opacity .35s;}
+.data-layer.on{opacity:1;}
+.dtag{position:absolute; font:600 11.5px/1.3 ui-monospace,Consolas,monospace; padding:4px 8px; border-radius:6px;
+  background:rgba(6,10,18,.85); border:1px solid rgba(123,168,212,.5); color:var(--blue); white-space:nowrap;}
+.dtag.big{font-size:13px; color:var(--silver); border-color:rgba(224,236,255,.5);}
+.noumenon{position:absolute; inset:0; display:grid; place-items:center; opacity:0; transition:opacity .4s; pointer-events:none;}
+.noumenon.on{opacity:1;}
+.noumenon .box{width:min(260px,62vw); padding:22px 18px; border-radius:14px; text-align:center;
+  background:rgba(4,7,12,.94); border:1px dashed rgba(224,236,255,.45);}
+.noumenon .box b{display:block; font-size:15px; color:var(--silver); letter-spacing:.06em;}
+.noumenon .box span{display:block; margin-top:6px; font-size:12.5px; color:var(--dim); line-height:1.6;}
+/* ---------- 滑块 ---------- */
+.stripbar{display:flex; align-items:center; gap:12px; margin-top:14px;}
+.stripbar input[type=range]{flex:1; accent-color:var(--blue);}
+.stripbar label{font:600 12px ui-monospace,Consolas,monospace; color:var(--dim); white-space:nowrap;}
+/* ---------- 三观点 ---------- */
+.views{display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:12px;}
+.view{border:1px solid var(--line); border-radius:11px; padding:14px 16px; background:rgba(11,15,26,.55);
+  cursor:pointer; transition:.25s;}
+.view:hover{border-color:var(--blue); transform:translateY(-2px);}
+.view.on{border-color:var(--blue); background:rgba(123,168,212,.1); box-shadow:0 0 22px rgba(123,168,212,.1);}
+.view h4{font-size:15px;}
+.view .en{font:600 11px ui-monospace,Consolas,monospace; color:var(--dim2); margin-top:2px;}
+.view p{font-size:13px; color:var(--dim); margin-top:8px;}
+/* ---------- 测验 ---------- */
+.quiz-q h3{font-size:18px; margin:4px 0 14px;}
+.qno{font:700 13px ui-monospace,Consolas,monospace; color:var(--blue);}
+.quiz-opts{display:flex; flex-direction:column; gap:10px;}
+.opt{text-align:left; padding:12px 16px; border-radius:10px; border:1px solid var(--line);
+  background:rgba(11,15,26,.7); color:var(--txt); font-size:15px; cursor:pointer; transition:.15s; font-family:inherit;}
+.opt:hover{border-color:var(--blue); transform:translateX(4px);}
+.opt.correct{border-color:var(--mint); background:rgba(143,191,174,.12); color:var(--mint);}
+.opt.wrong{border-color:#c08a6a; background:rgba(192,138,106,.12); color:#dcae8c;}
+.opt[data-locked]{cursor:default; opacity:.85;}
+.quiz-fb{margin-top:14px; min-height:20px;}
+.fb{padding:12px 16px; border-radius:10px; font-weight:600; animation:fadeUp .35s ease;}
+.fb.good{background:rgba(143,191,174,.12); border:1px solid rgba(143,191,174,.4); color:var(--mint);}
+.fb.bad{background:rgba(192,138,106,.12); border:1px solid rgba(192,138,106,.45); color:#dcae8c;}
+.fb p{font-weight:400; font-size:14px; margin-top:6px; color:var(--txt);}
+.quiz-done{text-align:center; padding:24px 10px;}
+.quiz-done .big{font-size:50px;}
+.quiz-done h3{font-size:22px; margin:10px 0;}
+#quiz-next{margin-top:14px;}
+.sumgrid{display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px;}
+.sumcard{background:rgba(11,15,26,.6); border:1px solid var(--line); border-left:3px solid var(--blue); border-radius:12px; padding:14px 16px;}
+.sumcard h4{margin-bottom:6px; font-size:15px;}
+.sumcard p{font-size:13.5px; color:var(--dim);}
+.sumcard:nth-child(2){border-left-color:var(--violet);}
+.sumcard:nth-child(3){border-left-color:var(--silver);}
+.sumcard:nth-child(4){border-left-color:var(--mint);}
+.navbar{position:sticky; bottom:0; display:flex; align-items:center; justify-content:center; gap:16px;
+  padding:12px 16px; background:rgba(11,15,26,.9); backdrop-filter:blur(10px); border-top:1px solid var(--line); z-index:10;}
+#prog-text{font:600 12px ui-monospace,Consolas,monospace; color:var(--dim2); min-width:52px; text-align:center;}
+.footnote{display:block; text-align:center; color:var(--dim2); font-size:12px; padding:10px;}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <h1>观念论</h1>
+  <p class="sub">Idealism —— 中文常译「理想主义」,但它讲的是"世界是什么",不是"你想成为什么"</p>
+  <div class="meta">
+    <span class="tag">生活与实在 · 第 3 站</span>
+    <span class="tag">约 8 分钟</span>
+    <span class="tag">1 个核心实验</span>
+  </div>
+  <div class="prog"><div id="prog-fill"></div></div>
+  <nav id="nav-dots" aria-label="章节导航"></nav>
+</header>
+
+<main>
+
+  <!-- 00 -->
+  <section class="chapter" id="ch0">
+    <div class="ch-head"><span class="ch-num">00</span><h2>引子:这个词在中文里被读歪了</h2></div>
+    <div class="card">
+      <p class="lead">先处理一个必须澄清的歧义。<b>Idealism</b> 在中文里有两个译法,指两件毫不相干的事:</p>
+      <div class="insight violet">
+        <b>① 观念论 / 唯心主义</b>(哲学义)<br>
+        一种<b>本体论主张</b>:实在本质上是心灵或观念性的,而不是独立于心灵的物质。与唯物论对立。<br><br>
+        <b>② 理想主义</b>(日常义)<br>
+        一种<b>人生态度</b>:追求理想、不向现实妥协。
+      </div>
+      <p style="margin-top:14px">这一站讲的是<b class="hl">第 ① 种</b>。它不是"我很理想主义",而是一个关于"我们到底能认识到什么"的硬问题。</p>
+      <div class="insight">先别急着觉得它荒唐。这个立场从一个非常朴素的观察开始:<b>你从来没有"直接"看见过任何东西。</b>你看见的,是你的感官和大脑加工之后的版本。</div>
+    </div>
+  </section>
+
+  <!-- 01 -->
+  <section class="chapter" id="ch1">
+    <div class="ch-head"><span class="ch-num">01</span><h2>感官不是窗户,是加工厂</h2></div>
+    <div class="card">
+      <p>拿一只苹果举例。你"看到"它是红色的——但物理学告诉我们:</p>
+      <div class="insight">
+        · 苹果本身<b>不红</b>。它只是反射波长约 <b>620 纳米</b> 的光。<br>
+        · "红"是你的视网膜与视觉皮层,对一个波长做出的<b>翻译</b>。<br>
+        · 同理:声音不在空气里(那只是振动),"悦耳"不在琴弦上;温度也不在物体里(那是分子平均动能)。
+      </div>
+      <p>这就引出一个不舒服的问题:<b>那些被你的感官"加上去"的部分之外,还剩什么?剩下那些——你能直接接触到吗?</b></p>
+      <p class="dim2">注意措辞:这里不是在说"世界是假的",而是在问"<b>我们对世界的认识,有多少是世界的、有多少是我们的</b>"。这是观念论的入口,也是康德问题的起点。</p>
+    </div>
+  </section>
+
+  <!-- 02 核心实验 -->
+  <section class="chapter" id="ch2">
+    <div class="ch-head"><span class="ch-num">02</span><h2>实验:感官剥离</h2></div>
+    <div class="card">
+      <p><b>操作:</b>拖动滑块,一层一层把"心灵加上去的东西"剥掉。看最后剩下什么。</p>
+      <div class="stage">
+        <div class="ide-scene" id="ide-scene">
+          <div class="sky"></div>
+          <div class="ground"></div>
+          <div class="apple-wrap">
+            <svg viewBox="0 0 200 200" aria-hidden="true">
+              <defs>
+                <radialGradient id="appleG" cx="34%" cy="28%" r="78%">
+                  <stop offset="0%" stop-color="#ff9b8f"/>
+                  <stop offset="55%" stop-color="#d63b3b"/>
+                  <stop offset="100%" stop-color="#8e1e1e"/>
+                </radialGradient>
+                <linearGradient id="leafG" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#6fd06f"/>
+                  <stop offset="100%" stop-color="#2f7d32"/>
+                </linearGradient>
+              </defs>
+              <path d="M100 62 C132 40 172 62 170 104 C168 148 140 176 100 182 C60 176 32 148 30 104 C28 62 68 40 100 62 Z" fill="url(#appleG)"/>
+              <ellipse cx="70" cy="88" rx="15" ry="21" fill="rgba(255,255,255,.38)" transform="rotate(-22 70 88)"/>
+              <ellipse cx="128" cy="126" rx="10" ry="14" fill="rgba(255,255,255,.12)" transform="rotate(18 128 126)"/>
+              <path d="M100 62 C102 46 107 34 116 26" stroke="#5d4037" stroke-width="5" fill="none" stroke-linecap="round"/>
+              <path d="M112 30 C130 22 148 30 152 42 C136 50 118 44 112 30 Z" fill="url(#leafG)"/>
+            </svg>
+          </div>
+          <!-- 物理量标注层 -->
+          <div class="data-layer" id="ide-data">
+            <div class="dtag big" style="left:52%; top:30%;">反射峰值 ≈ 620 nm</div>
+            <div class="dtag" style="left:8%; top:22%;">天空:散射波长 ≈ 470 nm</div>
+            <div class="dtag" style="left:56%; top:74%;">表面温度 ≈ 22.4 ℃</div>
+            <div class="dtag" style="left:6%; top:66%;">分子结构 · 反射率 0.31</div>
+          </div>
+          <!-- 物自体 -->
+          <div class="noumenon" id="ide-noumenon">
+            <div class="box">
+              <b>物自体(Ding an sich)</b>
+              <span>到此为止。这些物理量"本身"是什么样子?<br>你永远无法直接看到——因为一旦看到,它就已经又经过了一次感官加工。</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="stripbar">
+        <label>剥离程度</label>
+        <input type="range" id="ide-strip" min="0" max="100" value="0" step="1">
+        <span class="pill" id="ide-pct">0%</span>
+      </div>
+      <p class="status" id="ide-note">你看到的是一只红色的苹果。</p>
+      <div class="controls">
+        <button class="btn primary" id="ide-auto">▶ 自动剥离</button>
+        <button class="btn" id="ide-reset">↻ 还原</button>
+      </div>
+      <div class="insight violet" style="margin-top:16px">
+        <b>这个实验想说明的是:</b>颜色、声音、温度这些"性质",并不是物体赤裸裸的属性,而是<b>物与你的感官相遇时产生的效果</b>。<br>
+        所以问题不是"世界是真的吗",而是——<b>你认识到的世界,永远经过了一层你无法绕过的加工。</b>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 柏拉图 -->
+  <section class="chapter" id="ch3">
+    <div class="ch-head"><span class="ch-num">03</span><h2>古典版本:柏拉图的洞穴</h2></div>
+    <div class="card">
+      <p>柏拉图在《理想国》卷七讲了一个场景:一群囚徒从出生起就被锁在洞穴里,只能面对石壁;他们身后有火堆和经过的器物,火光把影子投在墙上。于是他们把<b>影子</b>当成了全部的真实。</p>
+      <div class="quote">如果有人被解开锁链,被迫回头看那火光……他会先感到刺痛,并且认为他以前看到的影子,比现在展示给他的东西更真实。<cite>—— 柏拉图《理想国》卷七(大意)</cite></div>
+      <p>柏拉图的结论是:<b>可感世界(影子)只是理念世界(真实)的摹本</b>。苹果会腐烂,但"圆""红""美"这些理念本身不变。</p>
+      <div class="insight">注意:这种观念论和康德的很不一样。柏拉图认为<b>理念世界是可以被理性"看到"的、更真实的</b>;而康德认为<b>物自体不可知</b>——你永远只能认识现象。<br><span class="dim">同一个"观念论"标签下,装着非常不同的东西。</span></div>
+    </div>
+  </section>
+
+  <!-- 04 贝克莱 -->
+  <section class="chapter" id="ch4">
+    <div class="ch-head"><span class="ch-num">04</span><h2>贝克莱:存在即被感知</h2></div>
+    <div class="card">
+      <div class="quote">存在就是被感知(esse est percipi)。<cite>—— 贝克莱《人类知识原理》(1710)</cite></div>
+      <p>贝克莱的论证很干脆:我们所能接触到的,只有<b>观念</b>(颜色、形状、声音、硬度)。而"物质实体"——一个独立于一切心灵、又能产生这些观念的"东西"——<b>从来没有任何人经验过它</b>。</p>
+      <div class="insight">既然一个无法被经验的"物质实体"对解释经验毫无必要,为什么要假设它存在?<b>贝克莱用的其实是奥卡姆剃刀:砍掉多余的东西。</b></div>
+      <p>那为什么桌子在我们不看它时还在?贝克莱的回答是:因为它<b>仍被感知</b>——被别的有限心灵,以及最终被<b>无限心灵(上帝)</b>所感知。</p>
+      <div class="insight warn"><b>这是最容易被误读的一步。</b>贝克莱<b>不是</b>在说"世界是我幻想出来的",也不是唯我论。他的立场是:<b>存在依赖被感知,而感知者是心灵</b>——所以"世界不依赖心灵"这个常识,才是需要论证的那个东西。</div>
+    </div>
+  </section>
+
+  <!-- 05 康德 -->
+  <section class="chapter" id="ch5">
+    <div class="ch-head"><span class="ch-num">05</span><h2>康德:现象与物自体</h2></div>
+    <div class="card">
+      <p>康德在《纯粹理性批判》(1781)里做了一次"哥白尼式革命":<b>不是我们的认识去符合对象,而是对象必须符合我们的认识形式。</b></p>
+      <p>他的意思是:心灵不是一块被动的白板,它带着几副<b>天生的眼镜</b>:</p>
+      <div class="insight">
+        · <b>空间与时间</b>:不是从经验里抽出来的,而是所有经验必须先经过的<b>直观形式</b>。<br>
+        · <b>因果等范畴</b>:不是世界的属性,而是知性用来整理材料的<b>规则</b>。<br>
+        <span class="dim">所以"苹果在桌上""太阳晒热了石头"这些经验,已经是被形式整理过的产物了。</span>
+      </div>
+      <p>由此分出两个世界:<b class="hl">现象</b>(Erscheinung,你能认识的世界)与<b class="hl-s">物自体</b>(Ding an sich,不可认识、但可思)。</p>
+      <div class="quote">物自体不可知,但可思。<cite>—— 康德这一划分的核心</cite></div>
+      <p class="dim2">顺带澄清一个常见误解:康德<b>不是</b>"一切都只是想象"。他承认有一个独立于我们的实在(否则就没有"被给予"的材料);他只是说<b>那个实在本身永远无法被我们直接认识</b>。这就是"先验观念论 + 经验实在论"。</p>
+    </div>
+  </section>
+
+  <!-- 06 三观点 + 反驳 -->
+  <section class="chapter" id="ch6">
+    <div class="ch-head"><span class="ch-num">06</span><h2>三种立场,别搞混</h2></div>
+    <div class="card">
+      <p>点一下,看三者的区别——尤其注意最后一个不是观念论:</p>
+      <div class="views" id="ide-views">
+        <div class="view" data-id="naive">
+          <h4>素朴实在论</h4><div class="en">Naive Realism</div>
+          <p>我直接看到苹果本身;红色就在苹果上;我看到的就是世界的样子。</p>
+        </div>
+        <div class="view on" data-id="ideal">
+          <h4>观念论(康德式)</h4><div class="en">Transcendental Idealism</div>
+          <p>我认识到的只是现象——被空间、时间、因果加工过的版本;物自体不可知。</p>
+        </div>
+        <div class="view" data-id="soli">
+          <h4>唯我论</h4><div class="en">Solipsism</div>
+          <p>只有我的心灵存在,其它一切都是我的想象。<b>这是观念论的反面教材,两者常被混为一谈。</b></p>
+        </div>
+      </div>
+      <p class="status" id="ide-view-note">当前:<b>观念论</b> —— 注意它不否认外部世界,只否认"能直接认识外部世界本身"。</p>
+      <div class="insight warn" style="margin-top:16px">
+        <b>三个真实的反驳:</b><br>
+        ① <b>约翰逊博士踢石头</b>:"我这样反驳他。"——但这不是有效反驳,观念论从不否认石头"硬",它只问"硬"是不是石头本身的属性。<br>
+        ② <b>"物自体不可知"是不是自相矛盾?</b>如果不可知,你怎么知道它存在?康德只能答:它是"思想的一个界限概念"。<br>
+        ③ <b>现代科学实在论</b>:科学恰恰在讨论那些"不能被直接感知"的东西(电子、场、时空弯曲),并且成功预测——这让"只有现象可认识"显得太保守。
+      </div>
+    </div>
+  </section>
+
+  <!-- 07 测验 -->
+  <section class="chapter" id="ch7">
+    <div class="ch-head"><span class="ch-num">07</span><h2>小测验:五个问题</h2></div>
+    <div class="card" id="quiz-card"></div>
+  </section>
+
+  <!-- 08 总结 -->
+  <section class="chapter" id="ch8">
+    <div class="ch-head"><span class="ch-num">08</span><h2>总结:它问的是"你能认识什么"</h2></div>
+    <div class="card">
+      <div class="sumgrid">
+        <div class="sumcard"><h4>① 先分清译名</h4><p>哲学 Idealism = 观念论/唯心主义(本体论主张);中文日常"理想主义"= 追求理想。两者无关。</p></div>
+        <div class="sumcard"><h4>② 入口是感官</h4><p>颜色不在物中(630nm 而非"红"),声音不在空气中(振动而非"悦耳")。性质是物与感官相遇的效果。</p></div>
+        <div class="sumcard"><h4>③ 贝克莱与康德</h4><p>贝克莱:存在即被感知,砍掉无法经验的"物质实体"。康德:我们只认识现象,物自体不可知但可思。</p></div>
+        <div class="sumcard"><h4>④ 它不是唯我论</h4><p>观念论不否认外部世界,只否认"能直接认识世界本身"。这是最常被混为一谈的地方。</p></div>
+      </div>
+      <div class="insight" style="margin-top:18px">
+        <b>一句话总结:</b>观念论不是"世界是假的",而是<b>"你戴着一副摘不下来的眼镜在看世界"</b>——问题只在于:那副眼镜有多少是世界的形状,有多少是镜片的形状。💠
+      </div>
+      <p class="dim2">延伸阅读:柏拉图《理想国》卷七(洞穴);贝克莱《人类知识原理》;康德《纯粹理性批判》(先读"导言"与"先验感性论"即可)。<br>
+      「生活与实在」三站至此完结。回到首页,你会看到这九个站点之间的关系图。</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="navbar">
+  <button class="btn" id="prev-btn">← 上一节</button>
+  <span id="prog-text">1 / 9</span>
+  <button class="btn primary" id="next-btn">下一节 →</button>
+</footer>
+<footer class="footnote">观念论 · 感官剥离实验室 · 反直觉研究所「生活与实在」第 3 站 · 纯 HTML/CSS/JS,零依赖</footer>
+
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+/* ================= 第 02 章:感官剥离 ================= */
+const STRIP_NOTES = [
+  { upTo: 0.12, cls: '', text: '你看到的是一只红色的苹果。' },
+  { upTo: 0.32, cls: 'blue', text: '颜色开始退。注意:苹果本身不"红",它只是反射约 620 纳米的光。' },
+  { upTo: 0.52, cls: 'blue', text: '颜色完全退去 —— 剩下的形状、亮度、位置,仍然是被你的视觉系统整理过的。' },
+  { upTo: 0.72, cls: 'warn', text: '形状也在散开。现在能说的只有可测量的量:波长、反射率、温度、分子结构。' },
+  { upTo: 0.9, cls: 'warn', text: '就快到底了。这些物理量"本身"是什么样子?你已经没有任何感官可以直接告诉你。' },
+  { upTo: 1.01, cls: 'ok', text: '到底了:剩下的是物自体 —— 不可直接触及,但又是你所有经验的来源。' }
+];
+const ide = { strip: 0, autoTimer: null };
+
+function ideNote(strip) {
+  for (const n of STRIP_NOTES) {
+    if (strip <= n.upTo) return n;
+  }
+  return STRIP_NOTES[STRIP_NOTES.length - 1];
+}
+function ideApply(v) {
+  /* v: 0..100 剥离程度 */
+  ide.strip = clamp(v, 0, 100) / 100;
+  const s = ide.strip;
+  const scene = $('#ide-scene');
+  const sat = Math.max(0, 1 - s * 1.45);
+  const con = Math.max(0.35, 1 - s * 0.35);
+  const blur = s > 0.82 ? (s - 0.82) * 6 : 0;
+  if (scene && scene.style) scene.style.filter = 'saturate(' + sat.toFixed(2) + ') contrast(' + con.toFixed(2) + ') blur(' + blur.toFixed(2) + 'px)';
+  const dataOn = s > 0.42;
+  const nEl = $('#ide-data');
+  if (nEl) nEl.classList.toggle('on', dataOn);
+  const nOU = $('#ide-noumenon');
+  if (nOU) nOU.classList.toggle('on', s > 0.88);
+  const pct = $('#ide-pct');
+  if (pct) pct.textContent = Math.round(s * 100) + '%';
+  const note = ideNote(s);
+  const st = $('#ide-note');
+  if (st) { st.className = 'status' + (note.cls ? ' ' + note.cls : ''); st.textContent = note.text; }
+  const slider = $('#ide-strip');
+  if (slider && String(slider.value) !== String(Math.round(s * 100))) slider.value = String(Math.round(s * 100));
+  return s;
+}
+$('#ide-strip').addEventListener('input', e => {
+  ideApply(parseFloat(e.target.value));
+});
+let ideAutoRaf = null;
+function ideAuto() {
+  if (ideAutoRaf != null) return;
+  ide.strip = 0;
+  const step = () => {
+    const next = ide.strip + 0.012;
+    ideApply(Math.min(1, next) * 100);
+    if (ide.strip >= 1) { ideAutoRaf = null; return; }
+    ideAutoRaf = requestAnimationFrame(step);
+  };
+  ideAutoRaf = requestAnimationFrame(step);
+}
+$('#ide-auto').onclick = ideAuto;
+$('#ide-reset').onclick = () => {
+  if (ideAutoRaf != null) { cancelAnimationFrame(ideAutoRaf); ideAutoRaf = null; }
+  ideApply(0);
+};
+
+/* ================= 第 06 章:三观点 ================= */
+const VIEWS = {
+  naive: '当前:<b>素朴实在论</b> —— 它假设"我看到的就是世界本身"。观念论正是要质疑这个假设:颜色、声音、温度这些性质,是物与感官相遇的结果。',
+  ideal: '当前:<b>观念论</b> —— 注意它不否认外部世界,只否认"能直接认识外部世界本身"。康德用"现象 / 物自体"划出这条界线。',
+  soli: '当前:<b>唯我论</b> —— 这是观念论的<b>反面教材</b>,不是观念论本身。贝克莱和康德都不认为世界是你的想象。把它们混为一谈,是最常见的误读。'
+};
+$$('#ide-views .view').forEach(v => {
+  v.onclick = () => {
+    $$('#ide-views .view').forEach(x => x.classList.toggle('on', x === v));
+    const note = $('#ide-view-note');
+    if (note) note.innerHTML = VIEWS[v.dataset.id] || '';
+  };
+});
+
+/* ================= 第 07 章:小测验 ================= */
+const QUIZ = [
+  { q: '哲学上的「观念论(Idealism)」主张什么?', opts: ['人应该追求理想、不向现实妥协', '实在本质上是心灵或观念性的,而非独立于心灵的物质', '世界是假的', '一切都可以被怀疑到不存在'], ans: 1, explain: '这是本体论主张,与唯物论对立。中文日常的"理想主义"(追求理想)是另一个东西——两个意思在英文里撞成了同一个词。' },
+  { q: '「颜色不在物体里」这个观察说明了什么?', opts: ['世界是幻觉', '红是物与感官相遇时产生的效果,物体本身只有波长等物理量', '眼睛会骗人', '颜色不存在'], ans: 1, explain: '这是观念论最朴素的入口:性质(颜色、声音、温度)是感官加工的产物,而不是物体赤裸的属性。' },
+  { q: '贝克莱「存在即被感知」被误解成什么?', opts: ['世界由物质构成', '只有我的心灵存在,其它都是我的想象(唯我论)', '物体永远不被感知', '感知不重要'], ans: 1, explain: '贝克莱不是唯我论者。他说存在依赖被感知(而被有限心灵与无限心灵感知),并不等于"世界是我幻想出来的"。' },
+  { q: '康德的「物自体」是什么意思?', opts: ['世界的另一个名字', '独立于我们的实在本身——它存在,但永远无法被我们直接认识', '一种心理幻觉', '上帝'], ans: 1, explain: '我们只认识现象(经空间、时间、因果加工过的版本);物自体不可知但可思。这不是说"一切是想象"。' },
+  { q: '下列哪个不是观念论?', opts: ['康德的先验观念论', '贝克莱的存在即被感知', '柏拉图的理念论', '唯我论:只有我的心灵存在'], ans: 3, explain: '唯我论是观念论最常见的"反面教材"。观念论不否认外部世界,只否认能直接认识世界本身。' }
+];
+let qi = 0, qscore = 0;
+function quizRender() {
+  const wrap = $('#quiz-card');
+  if (qi >= QUIZ.length) {
+    wrap.innerHTML = '<div class="quiz-done"><div class="big">' + (qscore === QUIZ.length ? '💠' : qscore >= 3 ? '🙂' : '💪') + '</div><h3>得分:' + qscore + ' / ' + QUIZ.length + '</h3><p>' + (qscore === QUIZ.length ? '满分。你分清了观念论和唯我论。' : qscore >= 3 ? '不错!回去把三观点那节再看一遍。' : '别急,记住一句:观念论不是"世界是假的"。') + '</p><button class="btn primary" id="quiz-restart">再测一次</button></div>';
+    $('#quiz-restart').onclick = () => { qi = 0; qscore = 0; quizRender(); };
+    return;
+  }
+  const item = QUIZ[qi];
+  wrap.innerHTML = '<div class="quiz-q"><span class="qno">第 ' + (qi + 1) + ' 题</span><h3>' + item.q + '</h3></div><div class="quiz-opts" id="quiz-opts"></div><div class="quiz-fb" id="quiz-fb"></div><button class="btn" id="quiz-next" style="display:none">下一题 →</button>';
+  const opts = $('#quiz-opts');
+  item.opts.forEach((t, i) => {
+    const b = document.createElement('button');
+    b.className = 'opt';
+    b.textContent = String.fromCharCode(65 + i) + '. ' + t;
+    b.onclick = () => {
+      if (b.dataset.locked) return;
+      opts.querySelectorAll('.opt').forEach(o => o.dataset.locked = '1');
+      if (i === item.ans) qscore++;
+      opts.querySelectorAll('.opt').forEach((o, j) => o.classList.add(j === item.ans ? 'correct' : 'wrong'));
+      $('#quiz-fb').innerHTML = '<div class="fb ' + (i === item.ans ? 'good' : 'bad') + '">' + (i === item.ans ? '✅ 正确!' : '❌ 不对哦') + '<p>' + item.explain + '</p></div>';
+      const next = $('#quiz-next');
+      next.style.display = '';
+      next.textContent = qi === QUIZ.length - 1 ? '看结果 🏁' : '下一题 →';
+    };
+    opts.appendChild(b);
+  });
+  $('#quiz-next').onclick = () => { qi++; quizRender(); };
+}
+quizRender();
+
+/* ================= 导航 ================= */
+const CHAPTERS = $$('.chapter');
+let cur = 0;
+const navDots = $('#nav-dots');
+CHAPTERS.forEach((_, i) => {
+  const b = document.createElement('button');
+  b.className = 'dot';
+  b.textContent = i;
+  b.title = '第 ' + i + ' 节';
+  b.onclick = () => go(i);
+  navDots.appendChild(b);
+});
+function go(i) {
+  cur = clamp(i, 0, CHAPTERS.length - 1);
+  CHAPTERS.forEach((c, idx) => c.classList.toggle('active', idx === cur));
+  $$('#nav-dots .dot').forEach((d, idx) => {
+    d.classList.toggle('on', idx === cur);
+    d.classList.toggle('done', idx < cur);
+  });
+  $('#prev-btn').disabled = cur === 0;
+  $('#next-btn').disabled = cur === CHAPTERS.length - 1;
+  $('#prog-fill').style.width = ((cur + 1) / CHAPTERS.length * 100) + '%';
+  $('#prog-text').textContent = (cur + 1) + ' / ' + CHAPTERS.length;
+  scrollTo({ top: 0, behavior: 'smooth' });
+}
+$('#prev-btn').onclick = () => go(cur - 1);
+$('#next-btn').onclick = () => go(cur + 1);
+addEventListener('keydown', e => {
+  const t = e.target;
+  if (t && (t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA')) return;
+  if (e.key === 'ArrowRight') go(cur + 1);
+  if (e.key === 'ArrowLeft') go(cur - 1);
+});
+
+/* 初始化:先同步一次状态 */
+ideApply(0);
+go(0);
+
+/* 暴露给调试与自检 */
+window.__ide = {
+  go, getCur: () => cur,
+  ide, ideApply, ideAuto, STRIP_NOTES, VIEWS, QUIZ,
+  strip: () => ide.strip,
+  autoRunning: () => ideAutoRaf != null
+};
+document.body.dataset.ready = '1';
+</script>
+</body>
+</html>

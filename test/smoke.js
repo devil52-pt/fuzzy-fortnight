@@ -234,7 +234,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   check('star ab -> absurdism/', hrefs.ab === 'absurdism/index.html');
 
   const lineKeys = lines.map(l => l.dataset.a + '-' + l.dataset.b).sort().join(',');
-  check('five meaningful relations wired', lineKeys === 'ab-ex,gp-tc,ni-ab,ni-ex,ni-st');
+  check('five meaningful relations wired', lineKeys === 'ex-ab,ni-ab,ni-ex,st-ni,tc-gp');
 
   // 悬停高亮 + 关系说明
   const tcStar = starsEls.find(a => a.dataset.key === 'tc');

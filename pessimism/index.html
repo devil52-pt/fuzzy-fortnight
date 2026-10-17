@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="交互式动画讲解哲学悲观主义:叔本华的欲望钟摆、快乐为何是消极的、贝纳塔的不对称论证,以及这个立场要面对的反驳。">
+<title>悲观主义 · 欲望钟摆实验室</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⏳</text></svg>">
+<style>
+:root{
+  --bg:#0a0d16;
+  --panel:rgba(201,212,240,.04);
+  --line:rgba(124,143,196,.18);
+  --txt:#e6ebf7;
+  --dim:#9aa6c4;
+  --dim2:#6b7794;
+  --indigo:#7c8fc4;
+  --violet:#9a8fc4;
+  --silver:#c9d4f0;
+  --rose:#b06a7a;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+[hidden]{display:none!important;}
+html{scroll-behavior:smooth;}
+body{
+  min-height:100vh; display:flex; flex-direction:column; color:var(--txt); line-height:1.75;
+  font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,sans-serif;
+  background:
+    radial-gradient(820px 520px at 78% -8%, rgba(124,143,196,.16), transparent 62%),
+    radial-gradient(700px 520px at 6% 106%, rgba(154,143,196,.13), transparent 62%),
+    var(--bg);
+}
+.hero,main,.navbar,.footnote{position:relative; z-index:1;}
+/* ---------- hero ---------- */
+.hero{padding:34px 20px 10px; text-align:center;}
+.hero h1{font-size:clamp(30px,5.6vw,48px); font-weight:800; letter-spacing:.1em;
+  background:linear-gradient(96deg,#dbe4ff,#7c8fc4 52%,#9a8fc4);
+  -webkit-background-clip:text; background-clip:text; color:transparent;}
+.hero .sub{margin-top:8px; color:var(--dim); font-size:15px;}
+.hero .meta{margin-top:14px; display:flex; gap:8px; justify-content:center; flex-wrap:wrap;}
+.tag{font-size:12px; padding:4px 11px; border-radius:999px; border:1px solid var(--line); color:var(--indigo); background:rgba(124,143,196,.06); font-family:ui-monospace,Consolas,monospace;}
+.prog{position:relative; height:4px; margin:22px auto 10px; width:min(760px,92%); background:rgba(124,143,196,.14); border-radius:99px; overflow:hidden;}
+#prog-fill{height:100%; width:0; background:linear-gradient(90deg,var(--indigo),var(--violet)); transition:width .5s ease;}
+#nav-dots{display:flex; gap:7px; justify-content:center; flex-wrap:wrap; margin:8px auto 4px; max-width:780px;}
+.dot{width:29px; height:29px; border-radius:8px; border:1px solid var(--line); background:rgba(12,15,24,.85); color:var(--dim2);
+  font:600 12.5px ui-monospace,Consolas,monospace; cursor:pointer; transition:.2s;}
+.dot:hover{transform:translateY(-2px); color:var(--indigo);}
+.dot.on{background:var(--indigo); color:#0b0e18; border-color:var(--indigo);}
+.dot.done{background:rgba(124,143,196,.15); border-color:rgba(124,143,196,.42); color:var(--indigo);}
+/* ---------- layout ---------- */
+main{flex:1; width:min(960px,94%); margin:0 auto; padding:10px 0 30px;}
+.chapter{display:none;}
+.chapter.active{display:block; animation:fadeUp .45s ease;}
+@keyframes fadeUp{from{opacity:0; transform:translateY(14px);} to{opacity:1; transform:none;}}
+.ch-head{display:flex; align-items:baseline; gap:12px; margin:28px 0 14px;}
+.ch-num{font:700 19px ui-monospace,Consolas,monospace; color:var(--indigo);}
+.ch-head h2{font-size:clamp(20px,3.4vw,26px);}
+.card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:20px 22px; margin-bottom:16px;}
+.card p{margin:8px 0;}
+.lead{font-size:17px;}
+b,strong{color:#fff;}
+.hl{color:var(--indigo);} .hl-s{color:var(--silver);} .hl-r{color:var(--rose);}
+.dim{color:var(--dim);} .dim2{color:var(--dim2); font-size:13px; margin-top:8px;}
+.quote{border-left:2px solid var(--indigo); padding:6px 0 6px 16px; margin:14px 0; font-size:16px; color:#eef2ff;}
+.quote cite{display:block; margin-top:6px; font-size:12.5px; color:var(--dim2); font-style:normal;}
+.insight{border-left:2px solid var(--indigo); background:rgba(124,143,196,.07); padding:12px 16px; border-radius:0 10px 10px 0; margin:14px 0 0; font-size:15px;}
+.insight.violet{border-color:var(--violet); background:rgba(154,143,196,.08);}
+.insight.rose{border-color:var(--rose); background:rgba(176,106,122,.08);}
+.insight.good{border-color:#8fb08a; background:rgba(143,176,138,.08);}
+/* ---------- controls ---------- */
+.btn{border:1px solid var(--line); background:rgba(12,15,24,.85); color:var(--txt); padding:9px 17px;
+  border-radius:9px; font-size:14px; cursor:pointer; transition:.18s; font-family:inherit;}
+.btn:hover:not(:disabled){border-color:var(--indigo); color:var(--indigo);}
+.btn:disabled{opacity:.35; cursor:not-allowed;}
+.btn.primary{background:linear-gradient(90deg,#4f5f8f,#8fa2d4); border:none; color:#0b0e18; font-weight:700;}
+.btn.primary:hover:not(:disabled){filter:brightness(1.1); color:#0b0e18;}
+.chip{border:1px solid var(--line); background:rgba(12,15,24,.8); color:var(--dim); padding:6px 13px;
+  border-radius:999px; font-size:13px; cursor:pointer; transition:.15s; font-family:inherit;}
+.chip:hover{border-color:var(--indigo); color:var(--indigo);}
+.chip.on{background:var(--indigo); color:#0b0e18; border-color:var(--indigo); font-weight:700;}
+.controls{display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:14px;}
+.status{font:600 14px "PingFang SC","Microsoft YaHei",sans-serif; color:var(--dim); margin-top:12px; min-height:22px;}
+.status.ok{color:#8fb08a;} .status.warn{color:var(--silver);} .status.bad{color:var(--rose);}
+.pill{display:inline-block; font:600 13px ui-monospace,Consolas,monospace; padding:6px 12px; border-radius:8px;
+  border:1px solid var(--line); background:rgba(12,15,24,.8); color:var(--dim);}
+.pill b{color:var(--indigo);}
+/* ---------- 钟摆舞台 ---------- */
+.stage{position:relative; width:100%; border:1px solid var(--line); border-radius:14px; overflow:hidden;
+  background:linear-gradient(180deg, rgba(124,143,196,.06), rgba(10,13,22,.6));}
+.dial-wrap{display:flex; justify-content:center; width:100%;}
+canvas{display:block; touch-action:none;}
+.wants{display:flex; flex-wrap:wrap; gap:7px; margin-top:12px; min-height:26px;}
+.want{font:600 12px ui-monospace,Consolas,monospace; padding:4px 10px; border-radius:999px;
+  border:1px solid rgba(176,106,122,.45); background:rgba(176,106,122,.1); color:#d6a4ae;
+  animation:fadeUp .35s ease;}
+/* ---------- 四格表 ---------- */
+.quad{display:grid; grid-template-columns:auto 1fr 1fr; gap:10px; align-items:stretch; margin-top:8px;}
+.quad .hd{display:grid; place-items:center; font:600 12px ui-monospace,Consolas,monospace; color:var(--dim2); padding:6px;}
+.quad .rh{display:flex; align-items:center; font:600 13px "PingFang SC","Microsoft YaHei",sans-serif; color:var(--dim); padding-right:6px;}
+.cell{border:1px solid var(--line); border-radius:11px; padding:12px 14px; background:rgba(12,15,24,.6); transition:.3s;}
+.cell .t{font-size:14px; font-weight:600;}
+.cell .d{font-size:12.5px; color:var(--dim); margin-top:4px;}
+.cell .ans{display:flex; gap:6px; margin-top:10px;}
+.cell .ans button{border:1px solid var(--line); background:rgba(20,24,36,.8); color:var(--dim);
+  border-radius:7px; padding:4px 10px; font-size:12.5px; cursor:pointer; font-family:inherit; transition:.15s;}
+.cell .ans button:hover{border-color:var(--indigo); color:var(--indigo);}
+.cell.done.good{border-color:rgba(143,176,138,.5); background:rgba(143,176,138,.08);}
+.cell.done.bad{border-color:rgba(176,106,122,.5); background:rgba(176,106,122,.08);}
+.cell .fb{font-size:12.5px; margin-top:8px; display:none;}
+.cell.done .fb{display:block;}
+.cell.done .ans{display:none;}
+.cell.key-good{border-color:rgba(201,212,240,.45); box-shadow:0 0 22px rgba(124,143,196,.12);}
+/* ---------- 三条出路 ---------- */
+.roads{display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px;}
+.road{border:1px solid var(--line); border-left:3px solid var(--indigo); border-radius:11px; padding:14px 16px; background:rgba(12,15,24,.55);}
+.road h4{font-size:15px; margin-bottom:4px;}
+.road .en{font:600 11px ui-monospace,Consolas,monospace; color:var(--dim2); margin-bottom:6px;}
+.road p{font-size:13.5px; color:var(--dim);}
+.road:nth-child(2){border-left-color:var(--violet);}
+.road:nth-child(3){border-left-color:var(--silver);}
+/* ---------- 反驳 ---------- */
+.rebut{display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:12px;}
+.rb{border:1px solid var(--line); border-radius:11px; padding:14px 16px; background:rgba(12,15,24,.55);}
+.rb h4{font-size:14.5px; color:#8fb08a; margin-bottom:5px;}
+.rb p{font-size:13.5px; color:var(--dim);}
+.rb .who{font:600 11px ui-monospace,Consolas,monospace; color:var(--dim2); margin-top:6px;}
+/* ---------- quiz ---------- */
+.quiz-q h3{font-size:18px; margin:4px 0 14px;}
+.qno{font:700 13px ui-monospace,Consolas,monospace; color:var(--indigo);}
+.quiz-opts{display:flex; flex-direction:column; gap:10px;}
+.opt{text-align:left; padding:12px 16px; border-radius:10px; border:1px solid var(--line);
+  background:rgba(12,15,24,.7); color:var(--txt); font-size:15px; cursor:pointer; transition:.15s; font-family:inherit;}
+.opt:hover{border-color:var(--indigo); transform:translateX(4px);}
+.opt.correct{border-color:#8fb08a; background:rgba(143,176,138,.12); color:#8fb08a;}
+.opt.wrong{border-color:var(--rose); background:rgba(176,106,122,.12); color:#d6a4ae;}
+.opt[data-locked]{cursor:default; opacity:.85;}
+.quiz-fb{margin-top:14px; min-height:20px;}
+.fb{padding:12px 16px; border-radius:10px; font-weight:600; animation:fadeUp .35s ease;}
+.fb.good{background:rgba(143,176,138,.12); border:1px solid rgba(143,176,138,.4); color:#8fb08a;}
+.fb.bad{background:rgba(176,106,122,.12); border:1px solid rgba(176,106,122,.45); color:#d6a4ae;}
+.fb p{font-weight:400; font-size:14px; margin-top:6px; color:var(--txt);}
+.quiz-done{text-align:center; padding:24px 10px;}
+.quiz-done .big{font-size:50px;}
+.quiz-done h3{font-size:22px; margin:10px 0;}
+#quiz-next{margin-top:14px;}
+/* ---------- summary ---------- */
+.sumgrid{display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px;}
+.sumcard{background:rgba(12,15,24,.6); border:1px solid var(--line); border-left:3px solid var(--indigo); border-radius:12px; padding:14px 16px;}
+.sumcard h4{margin-bottom:6px; font-size:15px;}
+.sumcard p{font-size:13.5px; color:var(--dim);}
+.sumcard:nth-child(2){border-left-color:var(--rose);}
+.sumcard:nth-child(3){border-left-color:var(--violet);}
+.sumcard:nth-child(4){border-left-color:#8fb08a;}
+/* ---------- footer ---------- */
+.navbar{position:sticky; bottom:0; display:flex; align-items:center; justify-content:center; gap:16px;
+  padding:12px 16px; background:rgba(10,13,22,.9); backdrop-filter:blur(10px); border-top:1px solid var(--line); z-index:10;}
+#prog-text{font:600 12px ui-monospace,Consolas,monospace; color:var(--dim2); min-width:52px; text-align:center;}
+.footnote{display:block; text-align:center; color:var(--dim2); font-size:12px; padding:10px;}
+@media (max-width:640px){
+  .quad{grid-template-columns:1fr;}
+  .quad .hd{display:none;}
+  .quad .rh{padding-top:8px;}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <h1>悲观主义</h1>
+  <p class="sub">人生在痛苦与无聊之间摆动 —— 它是一个论证,不是一种心情</p>
+  <div class="meta">
+    <span class="tag">生活与实在 · 第 1 站</span>
+    <span class="tag">约 8 分钟</span>
+    <span class="tag">2 个动手实验</span>
+  </div>
+  <div class="prog"><div id="prog-fill"></div></div>
+  <nav id="nav-dots" aria-label="章节导航"></nav>
+</header>
+
+<main>
+
+  <!-- ============ 00 引子 ============ -->
+  <section class="chapter" id="ch0">
+    <div class="ch-head"><span class="ch-num">00</span><h2>引子:它谈的不是"我今天心情不好"</h2></div>
+    <div class="card">
+      <p class="lead">哲学上的<b class="hl">悲观主义</b>,是一个关于<b>生命价值</b>的主张:痛苦在总量上压过快乐,或者说,存在本身是一件不划算的事。</p>
+      <p>它有明确的前提、推理和结论——所以它也可能<b>被反驳</b>。这正是它和"丧"最大的区别:"丧"是一种状态,而它是一个可以被检验的论证。</p>
+      <div class="insight">这一站有两个实验:<b>叔本华的欲望钟摆</b>(为什么满足之后立刻是无聊),以及<b>贝纳塔的不对称论证</b>(一个当代哲学家如何从四格表推出"出生是一种伤害")。最后我们也会认真看它的<b>反驳</b>。</div>
+      <p class="dim2">先划清三条界线:① 它不是抑郁(那是临床状态);② 它不主张自杀(叔本华明确反对);③ 它不等于虚无主义——虚无主义说"没有意义",悲观主义说"<b>有痛苦</b>",这两件事可以分别成立。</p>
+    </div>
+  </section>
+
+  <!-- ============ 01 叔本华的地基 ============ -->
+  <section class="chapter" id="ch1">
+    <div class="ch-head"><span class="ch-num">01</span><h2>叔本华:世界的底层是"意志"</h2></div>
+    <div class="card">
+      <p>叔本华(1788–1860)的体系从一个很硬的形而上学前提开始:世界的本质是一种盲目的、没有目的的<b class="hl">生存意志</b>(Wille)——它不停要求、不断索取,却从不设定终点。</p>
+      <div class="quote">意志本身没有终点,每一次满足都只是暂时填上一个洞,随即又空出来。<cite>—— 叔本华《作为意志和表象的世界》(1819)</cite></div>
+      <p>人作为意志的载体,于是被绑在一台永远在索取的机器上。痛苦不是意外,而是这台机器的<b>正常运转方式</b>:</p>
+      <div class="insight rose"><b>欲望源于欠缺</b> → 欠缺就是痛苦。所以欲望未满足时,你处在痛苦中;而一旦满足,欠缺消失,注意力立刻转向"下一个"——这段空档被叔本华叫作<b>无聊</b>。</div>
+      <p class="dim2">顺便一个历史趣闻:这本代表作初版几乎无人问津,卖了很多年;叔本华晚年才成名,而他成名后的言论与生活方式,一点都不像一个"什么都不想做"的人——他写了几十万字,还专门写过一篇《论自杀》来<b>反对</b>自杀。</p>
+    </div>
+  </section>
+
+  <!-- ============ 02 实验一:欲望钟摆 ============ -->
+  <section class="chapter" id="ch2">
+    <div class="ch-head"><span class="ch-num">02</span><h2>实验一:欲望钟摆</h2></div>
+    <div class="card">
+      <p><b>操作:</b>点「满足一个欲望」,看钟摆怎么走。注意它在中点(满足)停留了多久。</p>
+      <div class="stage" id="pe-stage"><div class="dial-wrap"><canvas id="pe-canvas"></canvas></div></div>
+      <p class="status" id="pe-status">钟摆静止。点下面的按钮,给它一个欲望。</p>
+      <div class="controls">
+        <button class="btn primary" id="pe-satisfy">✓ 满足一个欲望</button>
+        <button class="btn" id="pe-reset">↻ 重置</button>
+        <span class="pill">已满足 <b id="pe-count">0</b> 次</span>
+      </div>
+      <div class="wants" id="pe-wants"></div>
+      <div class="insight" id="pe-done" hidden>
+        <b>注意到了吗:</b>钟摆没有停在中间——它只是在经过中点时闪了一下。叔本华的结论就写在这里:<br>
+        <b class="hl-s">满足只是痛苦的暂时解除,而无聊立刻接手。</b>所以人生不是"趋向快乐"的,而是在两个痛点之间来回摆。而且你每加一个欲望,摆幅都在变大——<b>欲望不会因为被满足而减少。</b>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 03 快乐是消极的 ============ -->
+  <section class="chapter" id="ch3">
+    <div class="ch-head"><span class="ch-num">03</span><h2>为什么说"快乐是消极的"</h2></div>
+    <div class="card">
+      <p>叔本华有一个著名的论断:痛苦是<b class="hl-r">积极的</b>(positive,直接被感受到的存在),而快乐是<b class="hl">消极的</b>(negative,只是某个痛苦的取消)。</p>
+      <p>做个日常检验:</p>
+      <div class="insight">你能记起三年前的某顿美餐带来的快乐强度吗?大概模糊了。但你能记起某次当众出丑、某次牙痛、某句伤人的话——它们<b>清晰得像昨天</b>。<br>
+      <span class="dim">叔本华的解释是:痛苦是"存在"的,它直接占据你;快乐是"缺位"的,它只是"某个东西不再痛"。</span></div>
+      <p>由此推出他的钟摆公式:</p>
+      <div class="quote">人生就在痛苦与无聊之间像钟摆一样来回摆动。痛苦与无聊,其实是人生的两极。<cite>—— 《作为意志和表象的世界》第四篇</cite></div>
+      <p class="dim2">这个论证的弱点也很明显:<b>它靠的是自我观察和内省,不是可测量的量。</b>而且"记得更清楚的痛苦"可能只是记忆机制的偏差(负面事件本来就更容易被记住)。这正是后面"反驳"要处理的地方。</p>
+    </div>
+  </section>
+
+  <!-- ============ 04 贝纳塔的不对称 ============ -->
+  <section class="chapter" id="ch4">
+    <div class="ch-head"><span class="ch-num">04</span><h2>实验二:贝纳塔的不对称论证</h2></div>
+    <div class="card">
+      <p>当代哲学家<b>贝纳塔</b>(David Benatar)在《胜过从未存在》(2006)里给了一个更"干净"的版本。他把"痛苦/快乐"与"存在/不存在"交叉成四格,请判断每一格是<b>好</b>还是<b>坏</b>:</p>
+      <div class="quad" id="pe-quad">
+        <div class="hd"></div><div class="hd">存在(出生了)</div><div class="hd">不存在(没出生)</div>
+        <div class="rh">痛苦</div>
+        <div class="cell" data-id="p1" data-good="0"><div class="t">① 有痛苦</div><div class="d">一个真实的人正在受苦</div>
+          <div class="ans"><button data-v="1">好</button><button data-v="0">坏</button></div>
+          <div class="fb"></div></div>
+        <div class="cell" data-id="p0" data-good="1"><div class="t">③ 无痛苦</div><div class="d">没有人受苦(因为没有人)</div>
+          <div class="ans"><button data-v="1">好</button><button data-v="0">坏</button></div>
+          <div class="fb"></div></div>
+        <div class="rh">快乐</div>
+        <div class="cell" data-id="g1" data-good="1"><div class="t">② 有快乐</div><div class="d">一个真实的人正在快乐</div>
+          <div class="ans"><button data-v="1">好</button><button data-v="0">坏</button></div>
+          <div class="fb"></div></div>
+        <div class="cell" data-id="g0" data-good="1"><div class="t">④ 无快乐</div><div class="d">没有人快乐(因为没有人)</div>
+          <div class="ans"><button data-v="1">好</button><button data-v="0">坏</button></div>
+          <div class="fb"></div></div>
+      </div>
+      <p class="status" id="pe-quad-status">四格都判断一下 —— 尤其注意左下和右下这两格。</p>
+      <div class="insight violet" id="pe-quad-done" hidden>
+        <b>贝纳塔的关键不对称在这里:</b><br>
+        · ③ <b>无痛苦 = 好</b>(没人受苦,这本身就是好事——不需要有人来"享受"这份好)<br>
+        · ④ <b>无快乐 ≠ 坏</b>(因为没有一个主体被剥夺了它——不存在的人没有"缺失感")<br><br>
+        于是:<b>存在</b>带来①的痛苦(坏),而<b>不存在</b>避免了它却没有任何损失。结论——<b>出生是一种伤害</b>,我们从未征得那个人的同意。
+      </div>
+      <p class="dim2">这个论证的力量在于它只用到"好/坏"的直觉,不依赖任何形而上学的意志概念。但它的第 ④ 格是整个争论的焦点——请看下一节的反驳。</p>
+    </div>
+  </section>
+
+  <!-- ============ 05 三条出路 ============ -->
+  <section class="chapter" id="ch5">
+    <div class="ch-head"><span class="ch-num">05</span><h2>叔本华给的出路:不是自杀,是"减少意志"</h2></div>
+    <div class="card">
+      <p>如果痛苦来自"意志不停索取",那么解除痛苦的唯一方向就是<b>让意志安静下来</b>。叔本华给了三条由浅入深的路:</p>
+      <div class="roads">
+        <div class="road"><h4>① 审美观赏</h4><div class="en">Aesthetic contemplation</div>
+          <p>在音乐、绘画、自然面前,你会短暂地"忘记自己"——那一刻你不索取任何东西,于是也无所欠缺。<br><span class="dim">但它只能维持一会儿,走出音乐厅,意志立刻回来。</span></p></div>
+        <div class="road"><h4>② 同情</h4><div class="en">Compassion</div>
+          <p>把别人的痛苦当成自己的来感受,会让"唯我"的意志松动一点。叔本华认为一切真正的道德都从同情出发。</p></div>
+        <div class="road"><h4>③ 否定意志</h4><div class="en">Denial of the will</div>
+          <p>最彻底的一步:不再把"满足欲望"当作目标。这接近佛教与禁欲主义的实践——<span class="dim">把要求本身放下,而不是逐个满足它。</span></p></div>
+      </div>
+      <div class="insight rose"><b>他明确反对自杀。</b>理由不是宗教(他不信),而是逻辑:自杀取消的是"这一个个体",而意志本身会以别的方式继续延续——所以自杀不是对意志的否定,反而是意志最激烈的一次表现。这和他要的"安静下来"正好相反。</div>
+    </div>
+  </section>
+
+  <!-- ============ 06 反驳 ============ -->
+  <section class="chapter" id="ch6">
+    <div class="ch-head"><span class="ch-num">06</span><h2>它要面对的反驳</h2></div>
+    <div class="card">
+      <p>好的哲学站不该只呈现一边。悲观主义至少有四个真实的对手:</p>
+      <div class="rebut">
+        <div class="rb"><h4>① "好"不能那样用</h4>
+          <p>第 ④ 格说"无快乐不是坏"。可如果"好"可以是无主体的(③),为什么"坏"就必须有主体(④)?这个不对称可能有<b>偷换概念</b>之嫌。</p>
+          <div class="who">对贝纳塔的核心批评</div></div>
+        <div class="rb"><h4>② 痛苦与快乐不可通约</h4>
+          <p>把整个人生的痛苦与快乐放在同一架天平上称总量,这个操作本身可疑:它们是同一种"东西"吗?能相加吗?</p>
+          <div class="who">对"总量论"的质疑</div></div>
+        <div class="rb"><h4>③ 意义会改变痛苦的重量</h4>
+          <p>人在苦难中常能建构出意义(养育、信仰、创造、爱)。此时痛苦仍在,但它不再是同一个"净值问题"。</p>
+          <div class="who">意义建构的实证研究</div></div>
+        <div class="rb"><h4>④ 尼采的反击</h4>
+          <p>尼采早年崇拜叔本华,后来转而批判:把"痛苦"当成反对生命的理由,本身就是一种<b>衰弱的判断</b>——它把"承受痛苦的能力"排除在价值之外。</p>
+          <div class="who">尼采《论道德的谱系》等</div></div>
+      </div>
+      <div class="insight good">值得注意的是:<b>这些反驳都没有"赢"。</b>反出生主义今天仍是活跃的学术立场,贝纳塔本人是开普敦大学的正式教授,论文仍在被引用与批评。这正是哲学问题的样子——它不靠"想开点"收场。</div>
+    </div>
+  </section>
+
+  <!-- ============ 07 小测验 ============ -->
+  <section class="chapter" id="ch7">
+    <div class="ch-head"><span class="ch-num">07</span><h2>小测验:五个问题</h2></div>
+    <div class="card" id="quiz-card"></div>
+  </section>
+
+  <!-- ============ 08 总结 ============ -->
+  <section class="chapter" id="ch8">
+    <div class="ch-head"><span class="ch-num">08</span><h2>总结:它是一个可以被检验的悲观</h2></div>
+    <div class="card">
+      <div class="sumgrid">
+        <div class="sumcard"><h4>① 它是主张,不是情绪</h4><p>核心命题:痛苦在总量上压过快乐,存在本身不划算。可以论证,也可以被反驳。</p></div>
+        <div class="sumcard"><h4>② 叔本华的钟摆</h4><p>欲望源于欠缺(=痛苦);满足只是取消欠缺,随即转入无聊。人生在两点之间摆动,中点一闪而过。</p></div>
+        <div class="sumcard"><h4>③ 贝纳塔的不对称</h4><p>无痛苦是好的,无快乐却不是坏的——从这条不对称推出"出生是一种伤害"。</p></div>
+        <div class="sumcard"><h4>④ 它有四个真实对手</h4><p>"好"的用法可疑、苦乐不可通约、意义会改变重量、尼采式的反向批判。这场争论至今没有定论。</p></div>
+      </div>
+      <div class="insight" style="margin-top:18px">
+        <b>一句话总结:</b>悲观主义不是在说"我很丧",而是在说<b>"这笔账算不过来"</b>——你可以不接受它,但要反驳它,得动真格的。⏳
+      </div>
+      <p class="dim2">延伸阅读:叔本华《作为意志和表象的世界》《论自杀》;贝纳塔《胜过从未存在》。下一站:<b>享乐主义</b>——同样关于快乐,却给出了几乎相反的答案。</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="navbar">
+  <button class="btn" id="prev-btn">← 上一节</button>
+  <span id="prog-text">1 / 9</span>
+  <button class="btn primary" id="next-btn">下一节 →</button>
+</footer>
+<footer class="footnote">悲观主义 · 欲望钟摆实验室 · 反直觉研究所「生活与实在」第 1 站 · 纯 HTML/CSS/JS,零依赖</footer>
+
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+/* ================= 第 02 章:欲望钟摆 ================= */
+const WANT_POOL = ['更好的工作', '更多的钱', '别人的认可', '一段完美的关系', '更健康的身体',
+  '一次长假', '被需要的感觉', '彻底的安全感', '更聪明的头脑', '永不衰老'];
+
+class Pendulum {
+  constructor(canvas) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.dpr = 1; this.w = 820; this.h = 360;
+    /* 归一化角度:-1 = 痛苦(左)  0 = 满足(中)  +1 = 无聊(右) */
+    this.a = 0;
+    this.target = 0;
+    this.phase = 'idle';       // idle | running | pain | sat | bore
+    this.t = 0;
+    this.keys = [];
+    this.amp = 1;              // 摆幅系数,随欲望次数略增
+    this.satisfied = 0;
+    this.onStage = null;
+    this.onDone = null;
+    this.resize();
+    window.addEventListener('resize', () => this.resize());
+  }
+  resize() {
+    const parent = this.canvas.parentElement;
+    const cw = parent ? parent.clientWidth : 820;
+    const W = Math.round(clamp(cw, 300, 940));
+    const H = Math.round(clamp(W * 0.42, 220, 380));
+    const dpr = window.devicePixelRatio || 1;
+    this.w = W; this.h = H; this.dpr = dpr;
+    this.canvas.width = Math.round(W * dpr);
+    this.canvas.height = Math.round(H * dpr);
+    this.canvas.style.width = W + 'px';
+    this.canvas.style.height = H + 'px';
+  }
+  reset() {
+    this.a = 0; this.target = 0; this.phase = 'idle'; this.t = 0;
+    this.keys = []; this.amp = 1; this.satisfied = 0;
+  }
+  /* 满足一个欲望:痛苦 → (短暂)满足 → 无聊 */
+  satisfy() {
+    if (this.phase === 'running') return false;
+    const from = this.a;
+    this.phase = 'running';
+    this.t = 0;
+    const A = this.amp;
+    /* 关键帧:从当前位置 → 痛苦 → 停留 → 满足 → 极短停留 → 无聊 */
+    this.keys = [
+      { t: 0.00, a: from },
+      { t: 0.75, a: -A },
+      { t: 1.05, a: -A },
+      { t: 1.65, a: 0 },
+      { t: 1.95, a: 0 },      // 满足只停留 0.3 秒
+      { t: 2.75, a: A }
+    ];
+    return true;
+  }
+  stageOf(a) {
+    if (a < -0.45) return 'pain';
+    if (Math.abs(a) <= 0.22) return 'sat';
+    if (a > 0.45) return 'bore';
+    return 'moving';
+  }
+  update(dt) {
+    if (this.phase !== 'running') return;
+    this.t += dt;
+    const ks = this.keys;
+    if (this.t >= ks[ks.length - 1].t) {
+      this.a = ks[ks.length - 1].a;
+      this.phase = 'done';
+      this.satisfied++;
+      if (this.onDone) this.onDone(this.satisfied);
+      return;
+    }
+    for (let i = 0; i < ks.length - 1; i++) {
+      const k0 = ks[i], k1 = ks[i + 1];
+      if (this.t >= k0.t && this.t <= k1.t) {
+        const k = (this.t - k0.t) / Math.max(0.0001, k1.t - k0.t);
+        const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;   // easeInOutQuad
+        this.a = k0.a + (k1.a - k0.a) * e;
+        break;
+      }
+    }
+    const st = this.stageOf(this.a);
+    if (this.onStage) this.onStage(st, this.a);
+  }
+  draw() {
+    const c = this.ctx;
+    c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    c.clearRect(0, 0, this.w, this.h);
+    const cx = this.w / 2, top = this.h * 0.12, L = this.h * 0.62;
+    const maxA = 0.78;                       // 最大物理摆角(弧度)
+    const ang = this.a * maxA;
+    /* 轨迹弧 */
+    c.beginPath();
+    c.arc(cx, top, L, Math.PI / 2 - maxA, Math.PI / 2 + maxA);
+    c.strokeStyle = 'rgba(124,143,196,.22)'; c.lineWidth = 1.4; c.setLineDash([5, 6]); c.stroke(); c.setLineDash([]);
+    /* 三个标注点 */
+    const mark = (norm, label, color) => {
+      const a2 = norm * maxA;
+      const x = cx + Math.sin(a2) * L, y = top + Math.cos(a2) * L;
+      c.beginPath(); c.arc(x, y, 3.5, 0, Math.PI * 2); c.fillStyle = color; c.fill();
+      c.font = '600 12px "PingFang SC","Microsoft YaHei",sans-serif';
+      c.fillStyle = color; c.textAlign = 'center'; c.textBaseline = 'top';
+      c.fillText(label, x, y + 12);
+    };
+    mark(-1, '痛苦', 'rgba(176,106,122,.95)');
+    mark(0, '满足(转瞬即逝)', 'rgba(201,212,240,.95)');
+    mark(1, '无聊', 'rgba(154,143,196,.95)');
+    /* 支点 */
+    c.beginPath(); c.arc(cx, top, 5, 0, Math.PI * 2); c.fillStyle = '#7c8fc4'; c.fill();
+    /* 摆杆 */
+    const bx = cx + Math.sin(ang) * L, by = top + Math.cos(ang) * L;
+    c.beginPath(); c.moveTo(cx, top); c.lineTo(bx, by);
+    c.strokeStyle = 'rgba(201,212,240,.55)'; c.lineWidth = 2.2; c.stroke();
+    /* 摆锤 */
+    const st = this.stageOf(this.a);
+    const ballColor = st === 'pain' ? '#b06a7a' : st === 'sat' ? '#c9d4f0' : st === 'bore' ? '#9a8fc4' : '#7c8fc4';
+    c.beginPath(); c.arc(bx, by, st === 'sat' ? 17 : 14, 0, Math.PI * 2);
+    c.fillStyle = ballColor;
+    c.shadowColor = ballColor; c.shadowBlur = st === 'sat' ? 26 : 14;
+    c.fill(); c.shadowBlur = 0;
+    /* 状态文字 */
+    c.font = '600 12px ui-monospace,Consolas,monospace';
+    c.fillStyle = 'rgba(154,166,196,.9)'; c.textAlign = 'left'; c.textBaseline = 'top';
+    c.fillText('已满足 ' + this.satisfied + ' 次 · 摆幅 ×' + this.amp.toFixed(2), 14, 12);
+  }
+}
+const pend = new Pendulum($('#pe-canvas'));
+const peStatus = $('#pe-status');
+const peCount = $('#pe-count');
+const peWants = $('#pe-wants');
+const PE_STAGE_TEXT = {
+  pain: ['bad', '痛苦:欲望没有被满足 —— 欠缺本身就是痛苦。'],
+  sat: ['warn', '满足:痛苦被解除了。留意它有多短 —— 它就停在这里。'],
+  bore: ['bad', '无聊:欠缺刚被填上,意志立刻提出下一个要求。钟摆到了另一头。'],
+  moving: ['', '摆动中……'],
+  idle: ['', '钟摆静止。点下面的按钮,给它一个欲望。']
+};
+pend.onStage = st => {
+  const t = PE_STAGE_TEXT[st];
+  if (!t) return;
+  peStatus.className = 'status' + (t[0] ? ' ' + t[0] : '');
+  peStatus.textContent = t[1];
+};
+pend.onDone = n => {
+  peCount.textContent = String(n);
+  const name = WANT_POOL[(n - 1) % WANT_POOL.length];
+  const d = document.createElement('span');
+  d.className = 'want';
+  d.textContent = name;
+  peWants.appendChild(d);
+  pend.amp = Math.min(1.35, 1 + n * 0.05);
+  const check = PE_STAGE_TEXT.bore;
+  peStatus.className = 'status ' + check[0];
+  peStatus.textContent = '第 ' + n + ' 次满足完成 —— 你多了一个「' + name + '」,而钟摆已经摆回无聊那一侧。';
+  if (n >= 3) {
+    $('#pe-done').hidden = false;
+    peStatus.className = 'status warn';
+    peStatus.textContent = '第 ' + n + ' 次之后:钟摆仍在摆动,而且摆幅变大了。';
+  }
+};
+$('#pe-satisfy').onclick = () => {
+  const ok = pend.satisfy();
+  if (ok) {
+    peStatus.className = 'status';
+    peStatus.textContent = '新的欲望出现了 —— 先把你推回痛苦那一侧。';
+  }
+  return ok;
+};
+$('#pe-reset').onclick = () => {
+  pend.reset();
+  peCount.textContent = '0';
+  peWants.innerHTML = '';
+  $('#pe-done').hidden = true;
+  peStatus.className = 'status';
+  peStatus.textContent = '钟摆静止。点下面的按钮,给它一个欲望。';
+};
+
+/* ================= 第 04 章:四格表 ================= */
+const QUAD_FB = {
+  p1: { good: false, why: '对。一个真实的人正在受苦,这一格显然是坏的——这是所有人的共识点。' },
+  p0: { good: true, why: '对。没有人受苦,这本身就是好的——注意:它不需要有谁去"享受"这份好。' },
+  g1: { good: true, why: '对。一个真实的人正在快乐,这当然是好的。' },
+  g0: { good: true, why: '这里就是关键分歧点。贝纳塔说它<b>不是坏的</b>:因为不存在的人没有被剥夺任何东西——没有主体,就没有"缺失"。<br>但如果"好"可以无主体,"坏"为什么必须有主体?这正是反对者最有力的一击。' }
+};
+const peQuad = { done: 0 };
+(function wireQuad() {
+  const box = $('#pe-quad');
+  box.addEventListener('click', e => {
+    const btn = e.target.closest ? e.target.closest('[data-v]') : null;
+    if (!btn) return;
+    const cell = btn.closest('.cell');
+    if (!cell || cell.classList.contains('done')) return;
+    const id = cell.dataset.id;
+    const truth = cell.dataset.good === '1';       // 该格是否为"好"
+    const said = btn.dataset.v === '1';
+    const right = said === truth;
+    const fb = QUAD_FB[id];
+    cell.classList.add('done', right ? 'good' : 'bad');
+    if (id === 'g0') cell.classList.add('key-good');
+    const el = cell.querySelector('.fb');
+    if (el) {
+      el.innerHTML = (right ? '✓ ' : '△ ') + fb.why;
+      el.style.color = right ? '#8fb08a' : '#d6a4ae';
+    }
+    peQuad.done++;
+    if (peQuad.done >= 4) $('#pe-quad-done').hidden = false;
+  });
+})();
+
+/* ================= 第 07 章:小测验 ================= */
+const QUIZ = [
+  { q: '哲学悲观主义的核心主张是什么?', opts: ['我心情不好', '痛苦在总量上压过快乐,存在本身不划算', '一切都没有意义', '人应该及时行乐'], ans: 1, explain: '它是一个关于"生命价值"的论证,可以检验、也可以反驳——与抑郁情绪、与虚无主义("没有意义")都不是同一件事。' },
+  { q: '叔本华的"钟摆"指的是?', opts: ['在快乐与更快乐之间摆动', '在痛苦(未满足)与无聊(已满足)之间摆动', '在生与死之间摆动', '在理性与感性之间摆动'], ans: 1, explain: '欲望源于欠缺(=痛苦);满足只是取消欠缺,随即注意力转向下一个,于是转入无聊。中点一闪而过。' },
+  { q: '"快乐是消极的"是什么意思?', opts: ['快乐是不好的', '快乐只是某个痛苦的暂时解除,而痛苦是被直接感受到的', '快乐不存在', '快乐需要努力争取'], ans: 1, explain: '这是叔本华的论断:痛苦是"积极"的(直接占据你),快乐是"消极"的(某个东西不再痛)。它也正因为依赖内省而受到质疑。' },
+  { q: '贝纳塔四格表里最关键的不对称是?', opts: ['有痛苦是坏的,有快乐是好的', '"无痛苦"是好的,而"无快乐"却不是坏的', '痛苦与快乐一样重要', '不存在和存在没区别'], ans: 1, explain: '从这里他推出:存在带来痛苦,而不存在避免了它且没有损失——所以出生是一种伤害。第 ④ 格是整个争论的焦点。' },
+  { q: '叔本华为什么反对自杀?', opts: ['因为宗教禁止', '因为自杀不是对意志的否定,反而是意志最激烈的表现', '因为自杀太痛苦', '因为他认为活着更有趣'], ans: 1, explain: '他要的是"让意志安静下来";而自杀取消的只是这一个个体,意志本身会以别的方式延续——方向正好相反。' }
+];
+let qi = 0, qscore = 0;
+function quizRender() {
+  const wrap = $('#quiz-card');
+  if (qi >= QUIZ.length) {
+    wrap.innerHTML = '<div class="quiz-done"><div class="big">' + (qscore === QUIZ.length ? '⏳' : qscore >= 3 ? '🙂' : '💪') + '</div><h3>得分:' + qscore + ' / ' + QUIZ.length + '</h3><p>' + (qscore === QUIZ.length ? '满分。现在你可以认真反驳它了。' : qscore >= 3 ? '不错!回去把四格表再看一遍。' : '别急,重点只有一句:它是一个论证,不是一个心情。') + '</p><button class="btn primary" id="quiz-restart">再测一次</button></div>';
+    $('#quiz-restart').onclick = () => { qi = 0; qscore = 0; quizRender(); };
+    return;
+  }
+  const item = QUIZ[qi];
+  wrap.innerHTML = '<div class="quiz-q"><span class="qno">第 ' + (qi + 1) + ' 题</span><h3>' + item.q + '</h3></div><div class="quiz-opts" id="quiz-opts"></div><div class="quiz-fb" id="quiz-fb"></div><button class="btn" id="quiz-next" style="display:none">下一题 →</button>';
+  const opts = $('#quiz-opts');
+  item.opts.forEach((t, i) => {
+    const b = document.createElement('button');
+    b.className = 'opt';
+    b.textContent = String.fromCharCode(65 + i) + '. ' + t;
+    b.onclick = () => {
+      if (b.dataset.locked) return;
+      opts.querySelectorAll('.opt').forEach(o => o.dataset.locked = '1');
+      if (i === item.ans) qscore++;
+      opts.querySelectorAll('.opt').forEach((o, j) => o.classList.add(j === item.ans ? 'correct' : 'wrong'));
+      $('#quiz-fb').innerHTML = '<div class="fb ' + (i === item.ans ? 'good' : 'bad') + '">' + (i === item.ans ? '✅ 正确!' : '❌ 不对哦') + '<p>' + item.explain + '</p></div>';
+      const next = $('#quiz-next');
+      next.style.display = '';
+      next.textContent = qi === QUIZ.length - 1 ? '看结果 🏁' : '下一题 →';
+    };
+    opts.appendChild(b);
+  });
+  $('#quiz-next').onclick = () => { qi++; quizRender(); };
+}
+quizRender();
+
+/* ================= 导航与主循环 ================= */
+const CHAPTERS = $$('.chapter');
+let cur = 0;
+const navDots = $('#nav-dots');
+CHAPTERS.forEach((_, i) => {
+  const b = document.createElement('button');
+  b.className = 'dot';
+  b.textContent = i;
+  b.title = '第 ' + i + ' 节';
+  b.onclick = () => go(i);
+  navDots.appendChild(b);
+});
+function go(i) {
+  cur = clamp(i, 0, CHAPTERS.length - 1);
+  CHAPTERS.forEach((c, idx) => c.classList.toggle('active', idx === cur));
+  $$('#nav-dots .dot').forEach((d, idx) => {
+    d.classList.toggle('on', idx === cur);
+    d.classList.toggle('done', idx < cur);
+  });
+  $('#prev-btn').disabled = cur === 0;
+  $('#next-btn').disabled = cur === CHAPTERS.length - 1;
+  $('#prog-fill').style.width = ((cur + 1) / CHAPTERS.length * 100) + '%';
+  $('#prog-text').textContent = (cur + 1) + ' / ' + CHAPTERS.length;
+  scrollTo({ top: 0, behavior: 'smooth' });
+  if (cur === 2) { pend.resize(); pend.draw(); }
+}
+$('#prev-btn').onclick = () => go(cur - 1);
+$('#next-btn').onclick = () => go(cur + 1);
+addEventListener('keydown', e => {
+  const t = e.target;
+  if (t && (t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA')) return;
+  if (e.key === 'ArrowRight') go(cur + 1);
+  if (e.key === 'ArrowLeft') go(cur - 1);
+});
+
+let lastTs = 0;
+function loop(ts) {
+  if (!lastTs) lastTs = ts;
+  const dt = Math.min(0.05, (ts - lastTs) / 1000);
+  lastTs = ts;
+  if (cur === 2) { pend.update(dt); pend.draw(); }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+/* 初始化 */
+go(0);
+
+/* 暴露给调试与自检 */
+window.__pe = {
+  go, getCur: () => cur,
+  pend, peQuad, QUAD_FB, QUIZ, WANT_POOL,
+  satisfyOne: () => $('#pe-satisfy').onclick(),
+  wantsCount: () => $('#pe-wants').children.length
+};
+document.body.dataset.ready = '1';
+</script>
+</body>
+</html>

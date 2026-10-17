@@ -221,40 +221,54 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   // 星体与链接
   const starsEls = documentObj.querySelectorAll('.star');
   const lines = documentObj.querySelectorAll('.lk');
-  check('three star links rendered', starsEls.length === 3);
-  check('three constellation lines rendered', lines.length === 3);
+  check('six star links rendered', starsEls.length === 6);
+  check('five constellation lines rendered', lines.length === 5);
 
   const hrefs = {};
   starsEls.forEach(a => { hrefs[a.dataset.key] = a.href; });
   check('star tc -> twos-complement/', hrefs.tc === 'twos-complement/index.html');
   check('star gp -> grandfather-paradox/', hrefs.gp === 'grandfather-paradox/index.html');
   check('star st -> stoicism/', hrefs.st === 'stoicism/index.html');
+  check('star ni -> nihilism/', hrefs.ni === 'nihilism/index.html');
+  check('star ex -> existentialism/', hrefs.ex === 'existentialism/index.html');
+  check('star ab -> absurdism/', hrefs.ab === 'absurdism/index.html');
 
   const lineKeys = lines.map(l => l.dataset.a + '-' + l.dataset.b).sort().join(',');
-  check('lines connect the three stars', lineKeys === 'gp-st,st-tc,tc-gp');
+  check('five meaningful relations wired', lineKeys === 'ab-ex,gp-tc,ni-ab,ni-ex,ni-st');
 
-  // 悬停高亮
+  // 悬停高亮 + 关系说明
   const tcStar = starsEls.find(a => a.dataset.key === 'tc');
+  const niStar = starsEls.find(a => a.dataset.key === 'ni');
   fire(tcStar, 'mouseenter');
-  const onLines = lines.filter(l => l.classList.contains('on'));
-  check('hovering a star lights its two lines', onLines.length === 2 &&
-    onLines.every(l => l.dataset.a === 'tc' || l.dataset.b === 'tc'));
+  const tcOn = lines.filter(l => l.classList.contains('on'));
+  check('hovering 补码 lights its single relation', tcOn.length === 1 &&
+    tcOn.every(l => l.dataset.a === 'tc' || l.dataset.b === 'tc'));
   fire(tcStar, 'mouseleave');
   check('mouseleave clears line highlight', lines.every(l => !l.classList.contains('on')));
+
+  const relDefault = byId('relation').textContent;
+  fire(niStar, 'mouseenter');
+  const niOn = lines.filter(l => l.classList.contains('on'));
+  check('hovering 虚无主义 lights its three relations', niOn.length === 3 &&
+    niOn.every(l => l.dataset.a === 'ni' || l.dataset.b === 'ni'));
+  check('relation notes appear while hovering', byId('relation').textContent.indexOf('回应') >= 0);
+  fire(niStar, 'mouseleave');
+  check('default hint restored after leaving', byId('relation').textContent === relDefault);
+
   let focusErr = '';
   try { fire(tcStar, 'focus'); fire(tcStar, 'blur'); } catch (e) { focusErr = e.message; }
   check('focus/blur handlers safe' + (focusErr ? ' [' + focusErr + ']' : ''), focusErr === '');
 
   // 第二屏作品卡
   const works = documentObj.querySelectorAll('.work');
-  check('three work cards rendered', works.length === 3);
+  check('six work cards rendered', works.length === 6);
   const enterHrefs = [];
   works.forEach(w => { const a = filterByClass(w, 'enter')[0]; if (a) enterHrefs.push(a.href); });
-  check('three "enter" links present', enterHrefs.length === 3);
-  check('enter links point at the three subsites',
-    enterHrefs.indexOf('twos-complement/index.html') >= 0 &&
-    enterHrefs.indexOf('grandfather-paradox/index.html') >= 0 &&
-    enterHrefs.indexOf('stoicism/index.html') >= 0);
+  check('six "enter" links present', enterHrefs.length === 6);
+  check('enter links point at all six subsites',
+    ['twos-complement', 'grandfather-paradox', 'stoicism', 'nihilism', 'existentialism', 'absurdism']
+      .every(n => enterHrefs.indexOf(n + '/index.html') >= 0));
+  check('two cluster groups rendered', documentObj.querySelectorAll('.group').length === 2);
 
   // 交互与降级
   let moveErr = '';

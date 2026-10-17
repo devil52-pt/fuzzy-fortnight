@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<meta name="description" content="反直觉研究所:三个用错直觉就想不通的知识点——补码、祖父悖论、斯多葛主义,每一个都配了一台能动手的模型。">
-<title>反直觉研究所 · 三个可动手的知识模型</title>
+<meta name="description" content="反直觉研究所:六个用错直觉就想不通的知识点——补码、祖父悖论、斯多葛主义、虚无主义、存在主义、荒诞主义,每个都配一台能动手的模型。">
+<title>反直觉研究所 · 六个可动手的知识模型</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✦</text></svg>">
 <style>
 :root{
@@ -14,9 +14,6 @@
   --dim:#93a4c4;
   --dim2:#5f6f92;
   --line:rgba(255,255,255,.09);
-  --tc:#22d3ee;   /* 补码 */
-  --gp:#a78bfa;   /* 祖父悖论 */
-  --st:#d9b26a;   /* 斯多葛 */
 }
 *{box-sizing:border-box; margin:0; padding:0;}
 html{scroll-behavior:smooth;}
@@ -24,36 +21,35 @@ body{
   min-height:100vh; color:var(--txt); overflow-x:hidden;
   font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,sans-serif;
   background:
-    radial-gradient(1100px 700px at 72% -12%, rgba(90,60,190,.22), transparent 62%),
-    radial-gradient(900px 640px at 8% 108%, rgba(10,90,120,.2), transparent 60%),
+    radial-gradient(1100px 700px at 72% -12%, rgba(90,60,190,.2), transparent 62%),
+    radial-gradient(900px 640px at 6% 106%, rgba(10,90,120,.18), transparent 60%),
     var(--bg);
 }
-/* ---------- 星野背景 ---------- */
 #sky{position:fixed; inset:0; z-index:0; display:block;}
 .cover,.works{position:relative; z-index:1;}
 /* ---------- 首屏 ---------- */
 .cover{
   min-height:100vh; display:flex; flex-direction:column; align-items:center;
-  padding:clamp(48px,9vh,110px) 22px 40px; text-align:center;
+  padding:clamp(38px,7vh,88px) 22px 34px; text-align:center;
 }
 .kicker{
   font:600 11.5px/1 ui-monospace,"Cascadia Mono",Consolas,monospace;
-  letter-spacing:.42em; text-transform:uppercase; color:var(--st); opacity:.82;
+  letter-spacing:.42em; text-transform:uppercase; color:#d9b26a; opacity:.82;
   animation:fadeUp .9s ease both;
 }
 h1{
-  margin-top:18px; font-size:clamp(38px,8.4vw,86px); font-weight:800; letter-spacing:.06em; line-height:1.05;
-  background:linear-gradient(100deg,#8df1ff,#c0aaff 46%,#f2d59c);
+  margin-top:16px; font-size:clamp(34px,7.4vw,76px); font-weight:800; letter-spacing:.06em; line-height:1.05;
+  background:linear-gradient(100deg,#8df1ff,#c0aaff 42%,#f2d59c);
   -webkit-background-clip:text; background-clip:text; color:transparent;
   animation:fadeUp .9s .08s ease both;
 }
 .rule{
-  width:min(340px,62vw); height:1px; margin:22px auto 0;
+  width:min(340px,62vw); height:1px; margin:18px auto 0;
   background:linear-gradient(90deg,transparent,rgba(255,255,255,.42),transparent);
   animation:fadeUp .9s .16s ease both;
 }
 .sub{
-  margin-top:20px; max-width:600px; font-size:clamp(14px,2.4vw,16.5px); line-height:1.9; color:var(--dim);
+  margin-top:16px; max-width:680px; font-size:clamp(13.5px,2.3vw,16px); line-height:1.9; color:var(--dim);
   animation:fadeUp .9s .24s ease both;
 }
 .sub b{color:#dce6fb; font-weight:600;}
@@ -62,116 +58,136 @@ h1{
 @keyframes bounce{0%,100%{transform:translateY(0);} 50%{transform:translateY(7px);}}
 /* ---------- 星图 ---------- */
 .constellation{
-  position:relative; width:min(880px,94vw); height:clamp(360px,52vh,460px);
-  margin-top:clamp(26px,5vh,52px);
+  position:relative; width:min(940px,96vw); height:clamp(380px,50vh,470px);
+  margin-top:clamp(20px,3.5vh,40px);
 }
 .constellation::before{
-  content:''; position:absolute; left:50%; top:50%; width:min(560px,84%); aspect-ratio:1;
-  transform:translate(-50%,-50%); border:1px solid rgba(255,255,255,.05); border-radius:50%;
+  content:''; position:absolute; left:50%; top:50%; width:min(560px,82%); aspect-ratio:1;
+  transform:translate(-50%,-50%); border:1px solid rgba(255,255,255,.045); border-radius:50%;
 }
+.clusterlabel{
+  position:absolute; font:600 10.5px/1 ui-monospace,Consolas,monospace; letter-spacing:.24em;
+  color:var(--dim2); text-transform:uppercase; pointer-events:none;
+}
+.clusterlabel.cl-a{left:2%; top:5%;}
+.clusterlabel.cl-b{left:76%; top:6%;}
 .links{position:absolute; inset:0; width:100%; height:100%; overflow:visible;}
-.lk{stroke:rgba(255,255,255,.13); stroke-width:1; vector-effect:non-scaling-stroke; transition:stroke .35s, stroke-width .35s;}
-.lk.on{stroke:rgba(255,255,255,.55); stroke-width:1.6;}
+.lk{stroke:rgba(255,255,255,.11); stroke-width:1; vector-effect:non-scaling-stroke; transition:stroke .35s, stroke-width .35s;}
+.lk.on{stroke:rgba(255,255,255,.6); stroke-width:1.8;}
 .star{
-  position:absolute; width:150px; height:150px; transform:translate(-50%,-50%);
+  position:absolute; width:132px; height:132px; transform:translate(-50%,-50%);
   display:grid; place-items:center; text-decoration:none; color:inherit;
-  border-radius:50%; outline:none;
-  animation:starIn .8s ease both;
+  border-radius:50%; outline:none; animation:starIn .8s ease both;
 }
-.star[data-key="tc"]{left:20%; top:33%; animation-delay:.36s;}
-.star[data-key="gp"]{left:77%; top:23%; animation-delay:.52s;}
-.star[data-key="st"]{left:57%; top:74%; animation-delay:.68s;}
+.star[data-key="tc"]{left:12%; top:27%; animation-delay:.30s;}
+.star[data-key="gp"]{left:13%; top:73%; animation-delay:.40s;}
+.star[data-key="st"]{left:44%; top:13%; animation-delay:.50s;}
+.star[data-key="ni"]{left:46%; top:50%; animation-delay:.60s;}
+.star[data-key="ex"]{left:80%; top:27%; animation-delay:.70s;}
+.star[data-key="ab"]{left:81%; top:74%; animation-delay:.80s;}
 .orb{
-  width:23px; height:23px; border-radius:50%; background:var(--c);
-  box-shadow:0 0 12px var(--c), 0 0 36px var(--c), 0 0 80px rgba(255,255,255,.07);
+  width:19px; height:19px; border-radius:50%; background:var(--c);
+  box-shadow:0 0 11px var(--c), 0 0 32px var(--c), 0 0 72px rgba(255,255,255,.06);
   transition:transform .35s cubic-bezier(.2,.7,.3,1.4), box-shadow .35s;
 }
-.sname{
-  position:absolute; top:calc(50% + 26px); font-size:15px; font-weight:600; letter-spacing:.18em;
-  color:var(--c); text-shadow:0 0 18px rgba(0,0,0,.8);
-}
 .star:hover .orb,.star:focus-visible .orb,.star:focus .orb{
-  transform:scale(1.45);
+  transform:scale(1.5);
   box-shadow:0 0 18px var(--c), 0 0 56px var(--c), 0 0 110px var(--c);
 }
+.sname{
+  position:absolute; top:calc(50% + 22px); font-size:13.5px; font-weight:600; letter-spacing:.1em;
+  color:var(--c); text-shadow:0 0 18px rgba(0,0,0,.85); white-space:nowrap;
+}
 .sinfo{
-  position:absolute; top:calc(50% + 52px); left:50%; width:min(248px,74vw);
+  position:absolute; top:calc(50% + 46px); left:50%; width:min(240px,72vw);
   transform:translate(-50%,8px); opacity:0; pointer-events:none;
-  padding:13px 15px; border-radius:13px; text-align:left;
-  border:1px solid rgba(255,255,255,.1); background:rgba(9,13,24,.88);
+  padding:12px 14px; border-radius:12px; text-align:left;
+  border:1px solid rgba(255,255,255,.1); background:rgba(9,13,24,.9);
   backdrop-filter:blur(10px); transition:opacity .3s ease, transform .3s ease;
 }
 .star:hover .sinfo,.star:focus-visible .sinfo,.star:focus .sinfo{opacity:1; transform:translate(-50%,0);}
-.sinfo b{display:block; font-size:14.5px; color:#eaf1ff; font-weight:700;}
-.sinfo i{display:block; margin-top:5px; font-style:normal; font-size:13px; line-height:1.7; color:var(--dim);}
+.sinfo b{display:block; font-size:13.5px; color:#eaf1ff; font-weight:700;}
+.sinfo i{display:block; margin-top:4px; font-style:normal; font-size:12.5px; line-height:1.65; color:var(--dim);}
 .sinfo em{
-  display:block; margin-top:9px; font-style:normal;
-  font:600 11.5px/1 ui-monospace,"Cascadia Mono",Consolas,monospace; letter-spacing:.06em; color:var(--c);
+  display:block; margin-top:8px; font-style:normal;
+  font:600 11px/1 ui-monospace,"Cascadia Mono",Consolas,monospace; color:var(--c);
 }
+/* 关系说明条 */
+.relation{
+  margin-top:6px; min-height:48px; width:min(940px,96vw);
+  display:flex; align-items:center; justify-content:center; text-align:center;
+  font-size:13px; line-height:1.75; color:var(--dim2);
+  border-top:1px solid rgba(255,255,255,.05); padding-top:12px;
+  transition:color .3s;
+}
+.relation.on{color:var(--dim);}
 .scroll-hint{
-  margin-top:auto; padding-top:30px; text-decoration:none; color:var(--dim2);
+  margin-top:auto; padding-top:22px; text-decoration:none; color:var(--dim2);
   font:600 12px/1 ui-monospace,Consolas,monospace; letter-spacing:.18em;
-  animation:fadeUp .9s .9s ease both;
+  animation:fadeUp .9s 1s ease both;
 }
 .scroll-hint span{display:inline-block; animation:bounce 2.2s ease-in-out infinite;}
 .scroll-hint:hover{color:var(--dim);}
-/* ---------- 第二屏:作品 ---------- */
-.works{max-width:1080px; margin:0 auto; padding:70px 22px 30px;}
-.works-title{
-  font:600 12px/1 ui-monospace,"Cascadia Mono",Consolas,monospace; letter-spacing:.36em;
-  color:var(--dim2); text-transform:uppercase; margin-bottom:24px;
+/* ---------- 作品区 ---------- */
+.works{max-width:1080px; margin:0 auto; padding:64px 22px 30px;}
+.group{margin-bottom:38px;}
+.group-title{
+  display:flex; align-items:baseline; gap:10px; margin-bottom:18px;
+  font:600 12px/1 ui-monospace,"Cascadia Mono",Consolas,monospace; letter-spacing:.3em;
+  color:var(--dim2); text-transform:uppercase;
 }
-.workgrid{display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:18px;}
+.group-title i{font-style:normal; color:var(--dim); letter-spacing:.06em; font-family:"PingFang SC","Microsoft YaHei",sans-serif; font-size:13px;}
+.workgrid{display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:16px;}
 .work{
   position:relative; overflow:hidden; display:flex; flex-direction:column;
-  padding:22px 22px 20px; border-radius:16px; border:1px solid var(--line);
-  background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.012));
+  padding:20px 20px 18px; border-radius:16px; border:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.012));
   transition:transform .3s ease, border-color .3s ease, box-shadow .3s ease;
 }
 .work::before{content:''; position:absolute; inset:0 0 auto 0; height:2px; background:linear-gradient(90deg,var(--c),transparent 78%);}
 .work:hover{transform:translateY(-4px); border-color:rgba(255,255,255,.2); box-shadow:0 22px 48px rgba(0,0,0,.42);}
-.work-head{display:flex; align-items:center; gap:10px; margin-bottom:14px;}
+.work-head{display:flex; align-items:center; gap:10px; margin-bottom:12px;}
 .idx{font:700 12px/1 ui-monospace,Consolas,monospace; letter-spacing:.14em; color:var(--dim2);}
 .wdot{width:8px; height:8px; border-radius:50%; background:var(--c); box-shadow:0 0 10px var(--c);}
-.work h3{font-size:19px; font-weight:700; letter-spacing:.03em;}
-.tagline{margin-top:8px; font-size:13.5px; color:var(--c); line-height:1.7;}
-.desc{margin-top:10px; font-size:13.5px; line-height:1.85; color:var(--dim); flex:1;}
-.stats{display:flex; flex-wrap:wrap; gap:14px; list-style:none; margin:16px 0 16px;}
-.stats li{font-size:12px; color:var(--dim2); font-family:ui-monospace,Consolas,monospace;}
-.stats b{color:#dbe5f8; font-size:14px; margin-right:3px;}
+.work h3{font-size:18px; font-weight:700; letter-spacing:.03em;}
+.tagline{margin-top:7px; font-size:13px; color:var(--c); line-height:1.65;}
+.desc{margin-top:9px; font-size:13px; line-height:1.8; color:var(--dim); flex:1;}
+.stats{display:flex; flex-wrap:wrap; gap:13px; list-style:none; margin:14px 0;}
+.stats li{font-size:11.5px; color:var(--dim2); font-family:ui-monospace,Consolas,monospace;}
+.stats b{color:#dbe5f8; font-size:13.5px; margin-right:3px;}
 .enter{
-  align-self:flex-start; text-decoration:none; font-size:13.5px; font-weight:600;
-  padding:9px 17px; border-radius:10px; border:1px solid var(--line); color:var(--txt);
+  align-self:flex-start; text-decoration:none; font-size:13px; font-weight:600;
+  padding:8px 16px; border-radius:10px; border:1px solid var(--line); color:var(--txt);
   transition:.22s;
 }
 .enter:hover{border-color:var(--c); color:var(--c); box-shadow:0 0 22px rgba(255,255,255,.07);}
 .work .enter::after{content:' →';}
 /* ---------- 页脚 ---------- */
 .foot{
-  margin-top:56px; padding-top:22px; border-top:1px solid var(--line);
+  margin-top:20px; padding-top:22px; border-top:1px solid var(--line);
   display:flex; flex-wrap:wrap; gap:10px 22px; justify-content:space-between;
   font-size:12.5px; color:var(--dim2); line-height:1.9;
 }
 .foot code{font-family:ui-monospace,Consolas,monospace; color:var(--dim);}
-/* ---------- 移动端:关视差、星体转静态排列 ---------- */
-@media (max-width:720px){
-  .constellation{height:auto; display:flex; flex-direction:column; gap:8px; margin-top:24px;}
-  .constellation::before,.links{display:none;}
+/* ---------- 移动端 ---------- */
+@media (max-width:780px){
+  .constellation{height:auto; display:flex; flex-direction:column; gap:8px; margin-top:20px;}
+  .constellation::before,.links,.clusterlabel{display:none;}
   .star{
     position:static; transform:none; animation:fadeUp .7s ease both;
-    width:100%; height:auto; display:block; padding:14px 16px; border-radius:14px;
+    width:100%; height:auto; display:block; padding:13px 15px; border-radius:13px;
     border:1px solid var(--line); background:rgba(255,255,255,.035);
   }
   .star[data-key]{left:auto; top:auto;}
-  .orb{display:inline-block; vertical-align:middle; width:14px; height:14px; margin-right:10px;}
-  .sname{position:static; display:inline-block; vertical-align:middle; font-size:15px;}
-  .sinfo{position:static; opacity:1; transform:none; width:auto; margin-top:10px; padding:0; border:none; background:none; backdrop-filter:none;}
-  .scroll-hint{margin-top:26px;}
+  .orb{display:inline-block; vertical-align:middle; width:13px; height:13px; margin-right:9px;}
+  .sname{position:static; display:inline-block; vertical-align:middle; font-size:14.5px;}
+  .sinfo{position:static; opacity:1; transform:none; width:auto; margin-top:9px; padding:0; border:none; background:none; backdrop-filter:none;}
+  .relation{margin-top:16px; border-top:none;}
 }
-/* ---------- 降级:减少动效 ---------- */
+/* ---------- 降级 ---------- */
 .reduce *{animation:none !important; transition:none !important;}
 .reduce .sinfo{opacity:1; transform:translate(-50%,0);}
-@media (max-width:720px){ .reduce .sinfo{transform:none;} }
+@media (max-width:780px){ .reduce .sinfo{transform:none;} }
 </style>
 </head>
 <body>
@@ -179,104 +195,153 @@ h1{
 <canvas id="sky" aria-hidden="true"></canvas>
 
 <header class="cover">
-  <p class="kicker">Three Ideas · Three Working Models</p>
+  <p class="kicker">Six Ideas · Six Working Models</p>
   <h1>反直觉研究所</h1>
   <div class="rule"></div>
   <p class="sub">
-    有些知识本身并不难,难的是<b>直觉用错了地方</b>——<br>
-    负数为什么长得像乱码、杀死祖父为什么会毁掉你自己、一套被当成"忍"的哲学为什么反而要求你全力行动。<br>
+    有些知识本身不难,难的是<b>直觉用错了地方</b>——<br>
+    负数为什么长得像乱码、杀死祖父为什么会毁掉你自己、一套被当成"忍"的哲学为什么反而要求你全力行动,<br>
+    以及:一个不回答意义的世界里,人还能怎么办。<br>
     这里把它们各做成一台<b>能上手操作</b>的模型。
   </p>
 
   <div class="constellation" id="constellation">
+    <span class="clusterlabel cl-a">Hard knowledge</span>
+    <span class="clusterlabel cl-b">Meaning &amp; living</span>
     <svg class="links" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-      <line class="lk" data-a="tc" data-b="gp" x1="20" y1="33" x2="77" y2="23"></line>
-      <line class="lk" data-a="gp" data-b="st" x1="77" y1="23" x2="57" y2="74"></line>
-      <line class="lk" data-a="st" data-b="tc" x1="57" y1="74" x2="20" y2="33"></line>
+      <line class="lk" data-a="tc" data-b="gp" x1="12" y1="27" x2="13" y2="73"
+            data-note="同属「直觉失效」类:一个把负数看成乱码,一个让因果咬住自己的尾巴。"></line>
+      <line class="lk" data-a="st" data-b="ni" x1="44" y1="13" x2="46" y2="50"
+            data-note="斯多葛预设宇宙有理性秩序、有目的;虚无主义抽掉的正是这个前提。"></line>
+      <line class="lk" data-a="ni" data-b="ex" x1="46" y1="50" x2="80" y2="27"
+            data-note="回应一(存在主义):没有现成的意义,那就由选择把它造出来。"></line>
+      <line class="lk" data-a="ni" data-b="ab" x1="46" y1="50" x2="81" y2="74"
+            data-note="回应二(荒诞主义):不创造、不填补,带着没有答案的清醒活下去。"></line>
+      <line class="lk" data-a="ex" data-b="ab" x1="80" y1="27" x2="81" y2="74"
+            data-note="两者起点相同、处方相反:创造意义,还是拒绝用任何意义抹平荒诞。"></line>
     </svg>
 
     <a class="star" href="twos-complement/index.html" data-key="tc" style="--c:#22d3ee">
-      <span class="orb"></span>
-      <span class="sname">补码</span>
-      <span class="sinfo">
-        <b>计算机里的负数</b>
-        <i>为什么 −1 长成 11111111?为什么减法是加法?</i>
-        <em>9 节 · 5 分钟 · 5 个动手模块</em>
-      </span>
+      <span class="orb"></span><span class="sname">补码</span>
+      <span class="sinfo"><b>计算机里的负数</b>
+        <i>为什么 −1 长成 11111111?为什么减法其实就是加法?</i>
+        <em>9 节 · 5 分钟 · 5 个动手模块</em></span>
     </a>
 
     <a class="star" href="grandfather-paradox/index.html" data-key="gp" style="--c:#a78bfa">
-      <span class="orb"></span>
-      <span class="sname">祖父悖论</span>
-      <span class="sinfo">
-        <b>时间的自指矛盾</b>
+      <span class="orb"></span><span class="sname">祖父悖论</span>
+      <span class="sinfo"><b>时间的自指矛盾</b>
         <i>回到过去杀死祖父,你还会存在吗?三种补丁怎么缝。</i>
-        <em>10 节 · 6 分钟 · 5 个交互</em>
-      </span>
+        <em>10 节 · 6 分钟 · 5 个交互</em></span>
     </a>
 
     <a class="star" href="stoicism/index.html" data-key="st" style="--c:#d9b26a">
-      <span class="orb"></span>
-      <span class="sname">斯多葛</span>
-      <span class="sinfo">
-        <b>控制二分法</b>
+      <span class="orb"></span><span class="sname">斯多葛</span>
+      <span class="sinfo"><b>控制二分法</b>
         <i>哪些事真的在你手里?情绪为什么由判断决定?</i>
-        <em>10 节 · 7 分钟 · 5 个实验</em>
-      </span>
+        <em>10 节 · 7 分钟 · 5 个实验</em></span>
+    </a>
+
+    <a class="star" href="nihilism/index.html" data-key="ni" style="--c:#9fb8cc">
+      <span class="orb"></span><span class="sname">虚无主义</span>
+      <span class="sinfo"><b>没有内在意义</b>
+        <i>它有三层含义,不是"丧"。抽掉信念的地基,看什么会塌。</i>
+        <em>9 节 · 7 分钟 · 3 个实验</em></span>
+    </a>
+
+    <a class="star" href="existentialism/index.html" data-key="ex" style="--c:#e59155">
+      <span class="orb"></span><span class="sname">存在主义</span>
+      <span class="sinfo"><b>存在先于本质</b>
+        <i>用六个选择画出你的轮廓——看"自欺"如何把它变成虚线。</i>
+        <em>9 节 · 8 分钟 · 4 个交互</em></span>
+    </a>
+
+    <a class="star" href="absurdism/index.html" data-key="ab" style="--c:#d9c15a">
+      <span class="orb"></span><span class="sname">荒诞主义</span>
+      <span class="sinfo"><b>清醒地推石头</b>
+        <i>推三次西西弗斯的石头,然后面对加缪给出的三条路。</i>
+        <em>9 节 · 8 分钟 · 2 个交互</em></span>
     </a>
   </div>
 
-  <a class="scroll-hint" href="#works">向下看三个作品 <span>↓</span></a>
+  <p class="relation" id="relation">把鼠标移到任意一颗星上,看它与其他站点的关系。</p>
+  <a class="scroll-hint" href="#works">向下看六个作品 <span>↓</span></a>
 </header>
 
 <main class="works" id="works">
-  <h2 class="works-title">The Works</h2>
-  <div class="workgrid">
 
-    <article class="work" style="--c:#22d3ee">
-      <div class="work-head"><span class="idx">01</span><span class="wdot"></span></div>
-      <h3>补码游乐场</h3>
-      <p class="tagline">计算机里的负数,为什么 −1 长得像 255?</p>
-      <p class="desc">用一座「数字钟表」把补码讲透:表盘怎么转、位怎么翻转、溢出为什么绕圈、以及 CPU 为什么只需要一个加法器。</p>
-      <ul class="stats">
-        <li><b>9</b>节</li><li><b>5</b>分钟</li><li><b>5</b>个动手模块</li>
-      </ul>
-      <a class="enter" href="twos-complement/index.html">进入</a>
-    </article>
+  <section class="group">
+    <h2 class="group-title">Hard knowledge <i>· 直觉用错就想不通</i></h2>
+    <div class="workgrid">
+      <article class="work" style="--c:#22d3ee">
+        <div class="work-head"><span class="idx">01</span><span class="wdot"></span></div>
+        <h3>补码游乐场</h3>
+        <p class="tagline">计算机里的负数,为什么 −1 长得像 255?</p>
+        <p class="desc">用一座「数字钟表」把补码讲透:表盘怎么转、位怎么翻转、溢出为什么绕圈、以及 CPU 为什么只需要一个加法器。</p>
+        <ul class="stats"><li><b>9</b>节</li><li><b>5</b>分钟</li><li><b>5</b>个动手模块</li></ul>
+        <a class="enter" href="twos-complement/index.html">进入</a>
+      </article>
 
-    <article class="work" style="--c:#a78bfa">
-      <div class="work-head"><span class="idx">02</span><span class="wdot"></span></div>
-      <h3>祖父悖论 · 时间线实验室</h3>
-      <p class="tagline">回到过去杀死祖父,你还会存在吗?</p>
-      <p class="desc">亲手把时间线弄坏:把「你」拖回 1945 年、扣动扳机,看因果链一节节熄灭;再用自洽性原则、平行宇宙、宿命闭环三种补丁把它缝回来。</p>
-      <ul class="stats">
-        <li><b>10</b>节</li><li><b>6</b>分钟</li><li><b>5</b>个交互</li>
-      </ul>
-      <a class="enter" href="grandfather-paradox/index.html">进入</a>
-    </article>
+      <article class="work" style="--c:#a78bfa">
+        <div class="work-head"><span class="idx">02</span><span class="wdot"></span></div>
+        <h3>祖父悖论 · 时间线实验室</h3>
+        <p class="tagline">回到过去杀死祖父,你还会存在吗?</p>
+        <p class="desc">亲手把时间线弄坏:把「你」拖回 1945 年、扣动扳机,看因果链一节节熄灭;再用自洽性原则、平行宇宙、宿命闭环三种补丁把它缝回来。</p>
+        <ul class="stats"><li><b>10</b>节</li><li><b>6</b>分钟</li><li><b>5</b>个交互</li></ul>
+        <a class="enter" href="grandfather-paradox/index.html">进入</a>
+      </article>
+    </div>
+  </section>
 
-    <article class="work" style="--c:#d9b26a">
-      <div class="work-head"><span class="idx">03</span><span class="wdot"></span></div>
-      <h3>斯多葛主义 · 柱廊下的操作手册</h3>
-      <p class="tagline">一套两千年前的「在混乱中保持清醒」操作手册</p>
-      <p class="desc">五台仪器等你动手:把「可控 / 不可控」分类、看判断如何决定情绪、用德性压过天平、做一次消极想象、把视角一路拉到宇宙尺度。</p>
-      <ul class="stats">
-        <li><b>10</b>节</li><li><b>7</b>分钟</li><li><b>5</b>个实验</li>
-      </ul>
-      <a class="enter" href="stoicism/index.html">进入</a>
-    </article>
+  <section class="group">
+    <h2 class="group-title">Meaning &amp; living <i>· 没有答案的时候怎么办</i></h2>
+    <div class="workgrid">
+      <article class="work" style="--c:#d9b26a">
+        <div class="work-head"><span class="idx">03</span><span class="wdot"></span></div>
+        <h3>斯多葛主义 · 柱廊下的操作手册</h3>
+        <p class="tagline">一套两千年前的「在混乱中保持清醒」操作手册</p>
+        <p class="desc">五台仪器等你动手:把「可控 / 不可控」分类、看判断如何决定情绪、用德性压过天平、做一次消极想象、把视角拉到宇宙尺度。</p>
+        <ul class="stats"><li><b>10</b>节</li><li><b>7</b>分钟</li><li><b>5</b>个实验</li></ul>
+        <a class="enter" href="stoicism/index.html">进入</a>
+      </article>
 
-  </div>
+      <article class="work" style="--c:#9fb8cc">
+        <div class="work-head"><span class="idx">04</span><span class="wdot"></span></div>
+        <h3>虚无主义 · 地基抽离实验室</h3>
+        <p class="tagline">当最高价值失去价值——它是个主张,不是一种情绪</p>
+        <p class="desc">先分清它在三个层面上分别主张什么,再亲手抽掉四根信念地基,看哪些楼层崩塌、哪一个独自站着;最后检验那句"一切都允许"能不能推得出来。</p>
+        <ul class="stats"><li><b>9</b>节</li><li><b>7</b>分钟</li><li><b>3</b>个实验</li></ul>
+        <a class="enter" href="nihilism/index.html">进入</a>
+      </article>
+
+      <article class="work" style="--c:#e59155">
+        <div class="work-head"><span class="idx">05</span><span class="wdot"></span></div>
+        <h3>存在主义 · 轮廓自绘实验室</h3>
+        <p class="tagline">存在先于本质——你先在这里,然后才成为你自己</p>
+        <p class="desc">六个真实处境,每个都必须选;你的选择会一笔一笔画出一个人形轮廓。关键不在选了什么,而在于你说的是"我选的"还是"我没办法"。</p>
+        <ul class="stats"><li><b>9</b>节</li><li><b>8</b>分钟</li><li><b>4</b>个交互</li></ul>
+        <a class="enter" href="existentialism/index.html">进入</a>
+      </article>
+
+      <article class="work" style="--c:#d9c15a">
+        <div class="work-head"><span class="idx">06</span><span class="wdot"></span></div>
+        <h3>荒诞主义 · 西西弗斯实验室</h3>
+        <p class="tagline">人呼唤意义,世界保持沉默——那声沉默就是荒诞</p>
+        <p class="desc">亲手把石头推上山三次,再面对加缪给出的三条路:停下来走开、给山顶一个奖赏、还是承认它荒谬并继续推。选不同,画面也不同。</p>
+        <ul class="stats"><li><b>9</b>节</li><li><b>8</b>分钟</li><li><b>2</b>个交互</li></ul>
+        <a class="enter" href="absurdism/index.html">进入</a>
+      </article>
+    </div>
+  </section>
 
   <footer class="foot">
-    <span>三个站点都是<code>单文件 · 零依赖</code>,下载后双击即可离线运行。</span>
-    <span>共 <code>29</code> 节 · <code>15</code> 个可动手模块 · 无外部请求</span>
+    <span>六个站点都是<code>单文件 · 零依赖</code>,下载后双击即可离线运行。</span>
+    <span>共 <code>56</code> 节 · 约 <code>41</code> 分钟 · <code>24</code> 个可动手模块</span>
   </footer>
 </main>
 
 <script>
 'use strict';
-/* ================= 星野背景 ================= */
 const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
 const canvas = $('#sky');
@@ -304,12 +369,11 @@ function resize() {
   canvas.style.width = W + 'px';
   canvas.style.height = H + 'px';
   buildStars();
-  drawSky(0);           // 静态兜底:即使不启动循环也有一片星空
+  drawSky(0);
 }
-
 function buildStars() {
   stars = [];
-  LAYERS.forEach((L, li) => {
+  LAYERS.forEach(L => {
     for (let i = 0; i < L.n; i++) {
       stars.push({
         x: Math.random() * W, y: Math.random() * H,
@@ -322,7 +386,6 @@ function buildStars() {
     }
   });
 }
-
 function drawSky(dt) {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, W, H);
@@ -346,7 +409,6 @@ function drawSky(dt) {
   }
   ctx.globalAlpha = 1;
 }
-
 function loop(ts) {
   const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
   lastTs = ts;
@@ -365,7 +427,6 @@ function stopSky() {
   if (typeof cancelAnimationFrame === 'function') cancelAnimationFrame(rafId);
   rafId = null;
 }
-
 window.addEventListener('resize', resize);
 window.addEventListener('mousemove', e => {
   if (reduce) return;
@@ -376,18 +437,31 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) stopSky(); else startSky();
 });
 
-/* ================= 星图:悬停/聚焦时点亮连线 ================= */
+/* ============ 星图:hover / focus 时点亮相关连线,并在下方显示关系说明 ============ */
 (function wireConstellation() {
   const lines = $$('.lk');
   const stars_ = $$('.star');
+  const rel = $('#relation');
+  const DEFAULT_TEXT = rel ? rel.textContent : '';
   stars_.forEach(a => {
     const key = a.dataset ? a.dataset.key : null;
     if (!key) return;
-    const on = () => lines.forEach(l => {
-      const hit = l.dataset && (l.dataset.a === key || l.dataset.b === key);
-      l.classList.toggle('on', !!hit);
-    });
-    const off = () => lines.forEach(l => l.classList.remove('on'));
+    const on = () => {
+      const notes = [];
+      lines.forEach(l => {
+        const hit = l.dataset && (l.dataset.a === key || l.dataset.b === key);
+        l.classList.toggle('on', !!hit);
+        if (hit && l.dataset.note) notes.push(l.dataset.note);
+      });
+      if (rel) {
+        rel.innerHTML = notes.length ? notes.map(n => '· ' + n).join('<br>') : DEFAULT_TEXT;
+        rel.classList.toggle('on', notes.length > 0);
+      }
+    };
+    const off = () => {
+      lines.forEach(l => l.classList.remove('on'));
+      if (rel) { rel.innerHTML = DEFAULT_TEXT; rel.classList.remove('on'); }
+    };
     a.addEventListener('mouseenter', on);
     a.addEventListener('mouseleave', off);
     a.addEventListener('focus', on);
@@ -395,7 +469,6 @@ document.addEventListener('visibilitychange', () => {
   });
 })();
 
-/* ================= 启动 ================= */
 resize();
 startSky();
 

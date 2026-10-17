@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="交互式动画讲解祖父悖论:亲手杀死祖父、看时间线崩坏,再逐一拆解自洽性原则、平行宇宙、宿命时间线与时间线保护猜想。">
+<title>祖父悖论 · 时间线实验室</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⏳</text></svg>">
+<style>
+:root{
+  --bg:#070a17; --card:rgba(24,32,58,.55); --line:rgba(148,163,184,.16);
+  --txt:#e6ecff; --dim:#93a2c4; --dim2:#5f6d92;
+  --cyan:#38e0ff; --violet:#a78bfa; --amber:#fbbf24; --green:#34d399; --red:#fb7185;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+[hidden]{display:none!important;}
+html,body{min-height:100%;}
+body{
+  min-height:100vh; display:flex; flex-direction:column;
+  font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,sans-serif;
+  color:var(--txt); line-height:1.65;
+  background:
+    radial-gradient(900px 600px at 78% -5%, rgba(76,29,149,.42), transparent 62%),
+    radial-gradient(800px 560px at 5% 100%, rgba(8,90,120,.35), transparent 60%),
+    radial-gradient(2px 2px at 20% 30%, rgba(255,255,255,.55), transparent 50%),
+    radial-gradient(1.6px 1.6px at 70% 18%, rgba(255,255,255,.45), transparent 50%),
+    radial-gradient(1.6px 1.6px at 42% 72%, rgba(255,255,255,.35), transparent 50%),
+    radial-gradient(1.4px 1.4px at 88% 62%, rgba(255,255,255,.4), transparent 50%),
+    radial-gradient(1.4px 1.4px at 12% 82%, rgba(255,255,255,.35), transparent 50%),
+    var(--bg);
+  background-attachment:fixed;
+}
+/* ---------- hero ---------- */
+.hero{padding:34px 20px 14px; text-align:center;}
+.hero h1{
+  font-size:clamp(30px,5.6vw,48px); letter-spacing:3px; font-weight:800;
+  background:linear-gradient(90deg,var(--cyan),var(--violet),var(--red));
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+}
+.hero .sub{margin-top:6px; color:var(--dim); font-size:15px;}
+.hero .meta{margin-top:12px; display:flex; gap:8px; justify-content:center; flex-wrap:wrap;}
+.tag{font-size:12px; padding:4px 10px; border-radius:999px; border:1px solid var(--line); color:var(--dim); background:rgba(12,18,38,.7);}
+.prog{position:relative; height:6px; margin:20px auto 10px; width:min(760px,92%); background:rgba(148,163,184,.14); border-radius:99px; overflow:hidden;}
+#prog-fill{height:100%; width:0; border-radius:99px; background:linear-gradient(90deg,var(--cyan),var(--violet)); transition:width .5s ease;}
+#nav-dots{display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin:8px auto 4px; max-width:760px;}
+.dot{
+  width:30px; height:30px; border-radius:50%; border:1px solid var(--line);
+  background:rgba(12,18,38,.75); color:var(--dim); font:600 13px ui-monospace,Consolas,monospace;
+  cursor:pointer; transition:.2s;
+}
+.dot:hover{transform:translateY(-2px); color:var(--txt);}
+.dot.on{background:var(--cyan); color:#06121a; border-color:var(--cyan); box-shadow:0 0 14px rgba(56,224,255,.45);}
+.dot.done{background:rgba(56,224,255,.16); border-color:rgba(56,224,255,.4); color:var(--cyan);}
+/* ---------- layout ---------- */
+main{flex:1; width:min(940px,94%); margin:0 auto; padding:10px 0 30px;}
+.chapter{display:none;}
+.chapter.active{display:block; animation:fadeUp .45s ease;}
+@keyframes fadeUp{from{opacity:0; transform:translateY(14px);} to{opacity:1; transform:none;}}
+.ch-head{display:flex; align-items:baseline; gap:12px; margin:26px 0 14px;}
+.ch-num{font:800 20px ui-monospace,Consolas,monospace; color:var(--violet);}
+.ch-head h2{font-size:clamp(20px,3.4vw,26px);}
+.card{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:20px 22px; margin-bottom:16px; backdrop-filter:blur(6px);}
+.card p{margin:8px 0;}
+.lead{font-size:17px;}
+b,strong{color:#fff;}
+.hl{color:var(--amber);} .hl-c{color:var(--cyan);} .hl-r{color:var(--red);}
+.dim{color:var(--dim);} .dim2{color:var(--dim2); font-size:13px; margin-top:8px;}
+.insight{border-left:3px solid var(--cyan); background:rgba(56,224,255,.07); padding:12px 16px; border-radius:0 12px 12px 0; margin:14px 0 0; font-size:15px;}
+.insight.warn{border-color:var(--red); background:rgba(251,113,133,.08);}
+.insight.violet{border-color:var(--violet); background:rgba(167,139,250,.09);}
+.insight.green{border-color:var(--green); background:rgba(52,211,153,.08);}
+/* ---------- buttons ---------- */
+.btn{
+  border:1px solid var(--line); background:rgba(12,18,38,.8); color:var(--txt);
+  padding:9px 18px; border-radius:12px; font-size:14px; cursor:pointer; transition:.18s; font-family:inherit;
+}
+.btn:hover:not(:disabled){border-color:var(--cyan); color:var(--cyan); transform:translateY(-1px);}
+.btn:disabled{opacity:.35; cursor:not-allowed;}
+.btn.primary{background:linear-gradient(90deg,#0891b2,#7c3aed); border:none; color:#fff; font-weight:600;}
+.btn.primary:hover:not(:disabled){filter:brightness(1.15); color:#fff;}
+.btn.danger{border-color:rgba(251,113,133,.5); color:var(--red);}
+.btn.danger:hover:not(:disabled){background:rgba(251,113,133,.14); border-color:var(--red); color:var(--red);}
+.chip{border:1px solid var(--line); background:rgba(12,18,38,.75); color:var(--dim); padding:5px 12px; border-radius:999px; font-size:13px; cursor:pointer; transition:.15s; font-family:inherit;}
+.chip:hover{border-color:var(--cyan); color:var(--cyan);}
+.chip.on{background:var(--cyan); color:#06121a; border-color:var(--cyan); font-weight:600;}
+.field{display:flex; align-items:center; gap:10px; margin:12px 0; flex-wrap:wrap;}
+.controls{display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:12px;}
+/* ---------- canvas ---------- */
+.stage{
+  position:relative; width:100%; border-radius:16px; overflow:hidden;
+  border:1px solid var(--line); background:radial-gradient(600px 300px at 50% 120%, rgba(56,224,255,.07), transparent 70%), rgba(6,10,24,.72);
+}
+.dial-wrap{display:flex; justify-content:center; width:100%;}
+canvas{display:block; touch-action:none;}
+.stage.flash::after{content:''; position:absolute; inset:0; background:#fff; animation:flashOut .5s ease forwards; pointer-events:none;}
+@keyframes flashOut{from{opacity:.85;} to{opacity:0;}}
+/* ---------- status ---------- */
+.status{font:600 14px ui-monospace,Consolas,monospace; color:var(--dim); margin-top:10px; min-height:22px;}
+.status.ok{color:var(--green);} .status.bad{color:var(--red);} .status.warn{color:var(--amber);}
+.pill{display:inline-block; font:600 13px ui-monospace,Consolas,monospace; padding:6px 12px; border-radius:9px; border:1px solid var(--line); background:rgba(12,18,38,.75); color:var(--dim);}
+.pill b{color:var(--cyan);}
+.pill.red b{color:var(--red);}
+/* ---------- chain (ch3) ---------- */
+.chain{display:flex; flex-direction:column; gap:8px; margin-top:6px;}
+.chain-step{
+  position:relative; padding:12px 16px 12px 46px; border-radius:12px; border:1px solid var(--line);
+  background:rgba(12,18,38,.6); color:var(--dim); font-size:15px; transition:.35s;
+}
+.chain-step .idx{
+  position:absolute; left:14px; top:50%; transform:translateY(-50%);
+  width:22px; height:22px; border-radius:50%; display:grid; place-items:center;
+  font:700 12px ui-monospace,Consolas,monospace; background:rgba(148,163,184,.14); color:var(--dim);
+}
+.chain-step.active{border-color:var(--violet); background:rgba(167,139,250,.12); color:var(--txt); box-shadow:0 0 18px rgba(167,139,250,.18);}
+.chain-step.active .idx{background:var(--violet); color:#0b0620;}
+.chain-step.contradiction{border-color:var(--red); background:rgba(251,113,133,.12); color:var(--red); box-shadow:0 0 20px rgba(251,113,133,.2);}
+.chain-step.contradiction .idx{background:var(--red); color:#210409;}
+.loopback{margin-top:6px; text-align:center; font:600 13px ui-monospace,Consolas,monospace; color:var(--red);}
+/* ---------- log / stories ---------- */
+.log{list-style:none; margin-top:10px; display:flex; flex-direction:column; gap:6px; max-height:190px; overflow-y:auto;}
+.log li{font-size:13.5px; color:var(--dim); border-left:2px solid rgba(148,163,184,.25); padding-left:10px;}
+.log li b{color:var(--red);}
+.story{border:1px solid rgba(52,211,153,.35); background:rgba(52,211,153,.08); border-radius:12px; padding:14px 16px; margin-top:12px;}
+.story h4{color:var(--green); font-size:15px; margin-bottom:4px;}
+.story p{font-size:14px; color:var(--txt);}
+/* ---------- quiz ---------- */
+.quiz-q h3{font-size:18px; margin:4px 0 14px;}
+.qno{font:700 13px ui-monospace,Consolas,monospace; color:var(--violet);}
+.quiz-opts{display:flex; flex-direction:column; gap:10px;}
+.opt{
+  text-align:left; padding:12px 16px; border-radius:12px; border:1px solid var(--line);
+  background:rgba(12,18,38,.7); color:var(--txt); font-size:15px; cursor:pointer; transition:.15s; font-family:inherit;
+}
+.opt:hover{border-color:var(--cyan); transform:translateX(4px);}
+.opt.correct{border-color:var(--green); background:rgba(52,211,153,.12); color:var(--green);}
+.opt.wrong{border-color:var(--red); background:rgba(251,113,133,.1); color:var(--red);}
+.opt[data-locked]{cursor:default; opacity:.85;}
+.quiz-fb{margin-top:14px; min-height:20px;}
+.fb{padding:12px 16px; border-radius:12px; font-weight:600; animation:fadeUp .35s ease;}
+.fb.good{background:rgba(52,211,153,.1); border:1px solid rgba(52,211,153,.4); color:var(--green);}
+.fb.bad{background:rgba(251,113,133,.1); border:1px solid rgba(251,113,133,.4); color:var(--red);}
+.fb p{font-weight:400; font-size:14px; margin-top:6px; color:var(--txt);}
+.quiz-done{text-align:center; padding:26px 10px;}
+.quiz-done .big{font-size:52px;}
+.quiz-done h3{font-size:22px; margin:10px 0;}
+#quiz-next{margin-top:14px;}
+/* ---------- summary ---------- */
+.sumgrid{display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:14px; margin-top:8px;}
+.sumcard{background:rgba(12,18,38,.65); border:1px solid var(--line); border-left:3px solid var(--violet); border-radius:12px; padding:14px 16px;}
+.sumcard h4{margin-bottom:6px; font-size:15px;}
+.sumcard p{font-size:13.5px; color:var(--dim);}
+.sumcard:nth-child(2){border-left-color:var(--green);}
+.sumcard:nth-child(3){border-left-color:var(--cyan);}
+.sumcard:nth-child(4){border-left-color:var(--amber);}
+.sumcard:nth-child(5){border-left-color:var(--red);}
+/* ---------- footer ---------- */
+.navbar{
+  position:sticky; bottom:0; display:flex; align-items:center; justify-content:center; gap:16px;
+  padding:12px 16px; background:rgba(7,10,23,.88); backdrop-filter:blur(10px);
+  border-top:1px solid var(--line); z-index:10;
+}
+#prog-text{font:600 12px ui-monospace,Consolas,monospace; color:var(--dim2); min-width:52px; text-align:center;}
+.footnote{display:block; text-align:center; color:var(--dim2); font-size:12px; padding:10px;}
+@media (max-width:560px){ .chain-step{font-size:14px;} .ch-head{gap:8px;} }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <h1>祖父悖论</h1>
+  <p class="sub">时间线实验室:回到过去杀死祖父,会发生什么?</p>
+  <div class="meta">
+    <span class="tag">知识点:祖父悖论 / 因果自指</span>
+    <span class="tag">时长:约 6 分钟</span>
+    <span class="tag">含 3 个可动手实验</span>
+  </div>
+  <div class="prog"><div id="prog-fill"></div></div>
+  <nav id="nav-dots" aria-label="章节导航"></nav>
+</header>
+
+<main>
+
+  <!-- ============ 00 引子 ============ -->
+  <section class="chapter" id="ch0">
+    <div class="ch-head"><span class="ch-num">00</span><h2>引子:一个能把逻辑烧穿的假设</h2></div>
+    <div class="card">
+      <p class="lead">假设你造出了时间机器。你回到 1945 年,找到了年轻时的祖父,抬起枪口……</p>
+      <p>如果他死了,就不会有你的父亲;没有父亲,就不会有你;没有你,<b class="hl-r">是谁回来开的这一枪?</b></p>
+      <div class="insight warn">
+        <b>这就是祖父悖论(也叫外祖母悖论)。</b>常被追溯到 1943 年法国作家勒内·巴尔雅维尔(René Barjavel)的科幻小说《不谨慎的旅行者》。<br>
+        它不是一个"剧情bug",而是我们关于<b>因果、时间与身份</b>的直觉互相打架时崩出的一个洞。
+      </div>
+      <div class="insight">接下来的三个实验,你会亲手把时间线弄坏一次,再看三种主流的"补丁"如何把它缝回来。</div>
+    </div>
+  </section>
+
+  <!-- ============ 01 你的存在是一条链 ============ -->
+  <section class="chapter" id="ch1">
+    <div class="ch-head"><span class="ch-num">01</span><h2>你的存在,是一条不能断的链</h2></div>
+    <div class="card">
+      <p>先别急着时间旅行。看看你"存在"这件事本身有多苛刻——它由一串严格的因果环节串起来:</p>
+      <div class="stage" id="ch1-stage"><div class="dial-wrap"><canvas id="ch1-canvas"></canvas></div></div>
+      <p class="status" id="ch1-caption">时间线加载中…</p>
+      <div class="controls">
+        <button class="btn" id="ch1-replay">↻ 重播</button>
+        <span class="dim2">点亮顺序:每一环都依赖上一环</span>
+      </div>
+      <div class="insight">只要链条上<b>任何一环消失</b>,后面全部崩塌——包括 1995 年出生的你。记住这句话,下一个实验就要拿它开刀。</div>
+    </div>
+  </section>
+
+  <!-- ============ 02 亲手制造悖论 ============ -->
+  <section class="chapter" id="ch2">
+    <div class="ch-head"><span class="ch-num">02</span><h2>实验一:亲手把时间线弄坏</h2></div>
+    <div class="card">
+      <p><b>操作:</b>用鼠标(或手指)把<span class="hl-c">「你」</span>沿着时间线拖到 1945 年之前,然后扣动扳机。</p>
+      <div class="stage" id="ch2-stage"><div class="dial-wrap"><canvas id="ch2-canvas"></canvas></div></div>
+      <p class="status" id="ch2-status">请把「你」拖到 1945 年之前。</p>
+      <div class="controls">
+        <button class="btn danger" id="ch2-fire" disabled>🔫 扣动扳机</button>
+        <button class="btn" id="ch2-reset">↻ 重置时间线</button>
+        <span class="dim2" id="ch2-hint">提示:拖动那个发光的「你」</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 03 悖论解剖 ============ -->
+  <section class="chapter" id="ch3">
+    <div class="ch-head"><span class="ch-num">03</span><h2>悖论解剖:因果绕成了一个圈</h2></div>
+    <div class="card">
+      <p>刚才时间线崩坏的原因,不是"某件事不该发生",而是<b>一个事件否定了它自己的前提</b>。把推理摊开看:</p>
+      <div class="chain" id="ch3-chain"></div>
+      <p class="loopback">↺ 于是第 5 步推翻了第 1 步 —— 逻辑自己咬住了自己的尾巴</p>
+      <div class="insight warn">
+        <b>形式化一下:</b>设 A = 「你能回到过去」。推理链给出 A ⇒ ¬A(若能回去,就会导致你无法回去)。<br>
+        这不是物理上的"做不到",而是<b class="hl-r">逻辑上的自指否定</b>:一个命题推出了自己的否定,系统当场失控。
+      </div>
+      <div class="insight">所以问题变成:<b>要么</b>时间旅行根本不可能,<b>要么</b>我们对"时间"和"因果"的理解需要打补丁。下面是三种主流补丁。</div>
+    </div>
+  </section>
+
+  <!-- ============ 04 解法一:自洽性原则 ============ -->
+  <section class="chapter" id="ch4">
+    <div class="ch-head"><span class="ch-num">04</span><h2>补丁一:自洽性原则 —— 宇宙不给你机会</h2></div>
+    <div class="card">
+      <p>俄罗斯天体物理学家伊戈尔·诺维科夫(Igor Novikov)提出的<b>自洽性原则</b>说得很干脆:</p>
+      <div class="insight violet"><b>只有自洽的历史才是允许的历史。</b>任何会导致矛盾的事件,其发生概率为零——不是"被禁止",而是<b>根本轮不到它发生</b>。</div>
+      <p style="margin-top:14px">现在试试看,你能不能成功一次:</p>
+      <div class="stage" id="ch4-stage"><div class="dial-wrap"><canvas id="ch4-canvas"></canvas></div></div>
+      <p class="status" id="ch4-count">尝试 0 次 · 成功 0 次</p>
+      <div class="controls">
+        <button class="btn danger" id="ch4-try">🔫 试着杀死祖父</button>
+        <button class="btn" id="ch4-reset">↻ 清空记录</button>
+      </div>
+      <ul class="log" id="ch4-log"></ul>
+      <div class="insight green">无论你多努力,结果永远是 0 次成功。这就是自洽性原则的样子:<b>枪会卡壳、你会滑倒、他会临时改行程</b>——听起来像巧合,但在数学上它意味着"矛盾事件的概率测度为零"。</div>
+    </div>
+  </section>
+
+  <!-- ============ 05 解法二:平行宇宙 ============ -->
+  <section class="chapter" id="ch5">
+    <div class="ch-head"><span class="ch-num">05</span><h2>补丁二:平行宇宙 —— 你杀的是"别人家的"祖父</h2></div>
+    <div class="card">
+      <p>如果历史不止一条呢?在<b>多世界诠释</b>(休·艾弗雷特,1957)里,每一个量子分支都真实存在。那么这一枪的结果是:</p>
+      <div class="stage" id="ch5-stage"><div class="dial-wrap"><canvas id="ch5-canvas"></canvas></div></div>
+      <p class="status" id="ch5-status">点击下面的按钮,回到 1945 年开枪,看时间线如何分裂。</p>
+      <div class="controls">
+        <button class="btn primary" id="ch5-shoot">🔫 回到 1945 年开枪</button>
+        <button class="btn" id="ch5-reset">↻ 重置</button>
+      </div>
+      <div class="insight violet">
+        <b>没有矛盾了:</b>你杀死的是<b>世界线 B</b> 的祖父;而开枪的你,来自<b>世界线 A</b>——那条线上的祖父一直好好活着,父亲出生,你也出生。<br>
+        你并没有"改写历史",你只是<b>跳进了另一个已经存在(或刚被创造)的分支</b>。
+      </div>
+      <p class="dim2">代价:这也意味着你再也回不到原来的世界线了——你认识的那个家和那些人,留在了 A 线。</p>
+    </div>
+  </section>
+
+  <!-- ============ 06 解法三:宿命与保护 ============ -->
+  <section class="chapter" id="ch6">
+    <div class="ch-head"><span class="ch-num">06</span><h2>补丁三:单一自洽时间线 & 宇宙的自我保护</h2></div>
+    <div class="card">
+      <p>还有第三种可能:历史只有一条,而且<b>它本来就必须自洽</b>。也就是说——你回到过去所做的一切,<b>从来就是历史的一部分</b>。</p>
+      <div class="stage" id="ch6-stage"><div class="dial-wrap"><canvas id="ch6-canvas"></canvas></div></div>
+      <p class="status" id="ch6-story">点击按钮,回到 1945 年,看看你那一枪其实干了什么。</p>
+      <div class="controls">
+        <button class="btn primary" id="ch6-reveal">🕰 回到 1945 年,开枪</button>
+        <button class="btn" id="ch6-reset">↻ 重置</button>
+      </div>
+      <div class="insight green" id="ch6-conclusion" hidden>
+        祖父活着 → 父亲出生 → 你出生 → 你能回到过去 <b>✓ 时间线自洽</b><br>
+        <span class="dim">这是"宿命/闭环"式解法:《哈利·波特与阿兹卡班的囚徒》里的时间转换器就是这样——你以为自己在改变过去,其实你正是在完成过去。</span>
+      </div>
+      <div class="insight" style="margin-top:18px">
+        <b>宇宙干脆不让你造机器?</b>1992 年,霍金提出<b>时间线保护猜想</b>:物理定律会阻止"闭合类时曲线"形成——量子效应会在时间机器即将成功的一刻把它摧毁。宇宙似乎要保护自己的历史不被篡改。
+      </div>
+      <div class="controls">
+        <button class="btn" id="ch6-hawking">⚛ 尝试打开时间通道</button>
+        <span class="dim2">看看宇宙同不同意</span>
+      </div>
+      <p class="status" id="ch6-hawking-result"></p>
+      <p class="dim2">趣闻:1990 年霍金办了一场「时间旅行者派对」,请柬却在派对结束之后才公开——结果是,没有人来。</p>
+    </div>
+  </section>
+
+  <!-- ============ 07 小测验 ============ -->
+  <section class="chapter" id="ch7">
+    <div class="ch-head"><span class="ch-num">07</span><h2>小测验:五个问题</h2></div>
+    <div class="card" id="quiz-card"></div>
+  </section>
+
+  <!-- ============ 08 总结 ============ -->
+  <section class="chapter" id="ch8">
+    <div class="ch-head"><span class="ch-num">08</span><h2>总结:悖论是一面镜子</h2></div>
+    <div class="card">
+      <div class="sumgrid">
+        <div class="sumcard"><h4>① 悖论的本质</h4><p>不是"事件冲突",而是因果绕成闭环后,命题推出了自己的否定:A ⇒ ¬A。</p></div>
+        <div class="sumcard"><h4>② 自洽性原则</h4><p>诺维科夫:只有自洽的历史被允许,矛盾事件的概率为零。枪会卡壳,你会滑倒。</p></div>
+        <div class="sumcard"><h4>③ 平行宇宙</h4><p>多世界诠释:时间线在开枪处分裂。你杀的是 B 线的祖父,你来自 A 线。</p></div>
+        <div class="sumcard"><h4>④ 宿命闭环</h4><p>单一自洽时间线:你的行动本来就是历史的一部分,你"完成"了过去而非改变它。</p></div>
+        <div class="sumcard"><h4>⑤ 时间线保护</h4><p>霍金 1992:物理定律阻止闭合类时曲线形成——宇宙保护自己的历史。</p></div>
+      </div>
+      <div class="insight" style="margin-top:18px">
+        <b>一句话总结:</b>祖父悖论与其说证明了"时间旅行不可能",不如说它在提醒我们——<b>我们对"因果""身份"和"同一段历史"的日常直觉,一旦遇上时间闭环就会漏风。</b>⏳
+      </div>
+      <p class="dim2">补充:广义相对论确实允许闭合类时曲线的解(如哥德尔 1949 年的旋转宇宙、虫洞与宇宙弦),但它们通常需要"负能量"这类奇异物质——所以物理学家至今仍在争论:时间旅行到底是"不可能",还是"只是极其困难"。</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="navbar">
+  <button class="btn" id="prev-btn">← 上一节</button>
+  <span id="prog-text">1 / 9</span>
+  <button class="btn primary" id="next-btn">下一节 →</button>
+</footer>
+<footer class="footnote">祖父悖论 · 时间线实验室 · 纯 HTML/CSS/JS,零依赖 · 键盘 ← → 切换章节</footer>
+
+<script>
+'use strict';
+/* ================= 工具 ================= */
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const easeOut = t => 1 - Math.pow(1 - t, 3);
+
+/* ================= 时间线数据 ================= */
+const Y_MIN = 1905, Y_MAX = 2055;
+const EVENTS = [
+  { id: 'gpa', year: 1920, label: '祖父出生', crucial: true },
+  { id: 'meet', year: 1945, label: '祖父与祖母相遇' },
+  { id: 'father', year: 1970, label: '父亲出生' },
+  { id: 'you', year: 1995, label: '你出生' },
+  { id: 'depart', year: 2040, label: '你出发回到过去' }
+];
+const C = {
+  axis: 'rgba(148,163,184,.35)',
+  node: '#38e0ff',
+  crucial: '#fbbf24',
+  dead: '#4b5875',
+  traveler: '#38e0ff',
+  branch: '#a78bfa',
+  danger: '#fb7185',
+  ok: '#34d399'
+};
+
+/* ================= 场景基类 ================= */
+class Scene {
+  constructor(canvas, chapter) {
+    this.canvas = canvas;
+    this.chapter = chapter;
+    this.ctx = canvas.getContext('2d');
+    this.dpr = 1; this.w = 640; this.h = 340;
+    this.t = 0; this.particles = [];
+    this.nodes = EVENTS.map(e => Object.assign({}, e, { state: 'normal', deadAt: -1, revealAt: 0 }));
+    this.resize();
+    window.addEventListener('resize', () => this.resize());
+  }
+  layout() { this.timelineY = Math.round(this.h * 0.6); this.padL = 46; this.padR = 46; }
+  resize() {
+    const parent = this.canvas.parentElement;
+    const cw = parent ? parent.clientWidth : 640;
+    const W = Math.round(clamp(cw, 300, 900));
+    const H = Math.round(clamp(W * 0.52, 230, 420));
+    const dpr = window.devicePixelRatio || 1;
+    this.w = W; this.h = H; this.dpr = dpr;
+    this.canvas.width = Math.round(W * dpr);
+    this.canvas.height = Math.round(H * dpr);
+    this.canvas.style.width = W + 'px';
+    this.canvas.style.height = H + 'px';
+    this.layout();
+  }
+  xOf(year) { return this.padL + (year - Y_MIN) / (Y_MAX - Y_MIN) * (this.w - this.padL - this.padR); }
+  yearOf(x) { return Y_MIN + (x - this.padL) / (this.w - this.padL - this.padR) * (Y_MAX - Y_MIN); }
+  update(dt) {
+    this.t += dt;
+    for (let i = this.particles.length - 1; i >= 0; i--) {
+      const p = this.particles[i];
+      p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 110 * dt; p.life -= dt * 1.15;
+      if (p.life <= 0) this.particles.splice(i, 1);
+    }
+  }
+  draw() {}
+  begin() {
+    const c = this.ctx;
+    c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    c.clearRect(0, 0, this.w, this.h);
+    c.globalAlpha = 1;
+  }
+  /* ---- 绘制元素 ---- */
+  drawParticles() {
+    const c = this.ctx;
+    for (const p of this.particles) {
+      c.globalAlpha = Math.max(0, p.life) * 0.9;
+      c.fillStyle = p.color;
+      c.beginPath(); c.arc(p.x, p.y, p.r, 0, Math.PI * 2); c.fill();
+    }
+    c.globalAlpha = 1;
+  }
+  burst(x, y, color, n) {
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2, sp = 40 + Math.random() * 130;
+      this.particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 40, r: 1 + Math.random() * 2.2, life: 1, color });
+    }
+  }
+  drawAxis(alpha) {
+    const c = this.ctx, y = this.timelineY;
+    alpha = alpha == null ? 1 : alpha;
+    const grad = c.createLinearGradient(0, 0, this.w, 0);
+    grad.addColorStop(0, 'rgba(56,224,255,0)');
+    grad.addColorStop(0.12, 'rgba(56,224,255,.55)');
+    grad.addColorStop(0.85, 'rgba(167,139,250,.55)');
+    grad.addColorStop(1, 'rgba(167,139,250,0)');
+    c.globalAlpha = alpha;
+    c.strokeStyle = grad; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(this.xOf(Y_MIN), y); c.lineTo(this.xOf(Y_MAX), y); c.stroke();
+    // 刻度
+    c.font = '600 10px ui-monospace,Consolas,monospace';
+    c.fillStyle = 'rgba(147,162,196,.65)';
+    c.textAlign = 'center'; c.textBaseline = 'top';
+    for (let yr = 1910; yr <= 2050; yr += 20) {
+      const x = this.xOf(yr);
+      c.beginPath(); c.moveTo(x, y - 4); c.lineTo(x, y + 4);
+      c.strokeStyle = 'rgba(148,163,184,.45)'; c.lineWidth = 1; c.stroke();
+      c.fillText(String(yr), x, y + 7);
+    }
+    c.globalAlpha = 1;
+  }
+  nodeAlpha(n) {
+    if (n.deadAt < 0) return 1;
+    const k = clamp((this.t - n.deadAt) / 0.7, 0, 1);
+    return 1 - k * 0.78;
+  }
+  drawNode(n, opts) {
+    opts = opts || {};
+    const c = this.ctx;
+    const x = this.xOf(n.year), y = (opts.y != null ? opts.y : this.timelineY);
+    const alpha = (opts.alpha != null ? opts.alpha : this.nodeAlpha(n)) * (opts.fade == null ? 1 : opts.fade);
+    if (alpha <= 0.02) return;
+    const dead = n.state === 'dead';
+    const base = dead ? C.dead : (n.crucial ? C.crucial : (opts.color || C.node));
+    c.globalAlpha = alpha;
+    // 光晕
+    c.shadowColor = base; c.shadowBlur = dead ? 4 : (opts.glow || 14);
+    c.beginPath(); c.arc(x, y, opts.r || 7, 0, Math.PI * 2);
+    c.fillStyle = base; c.fill();
+    c.shadowBlur = 0;
+    if (dead) {
+      c.strokeStyle = 'rgba(7,10,23,.9)'; c.lineWidth = 2;
+      c.beginPath();
+      c.moveTo(x - 3.2, y - 3.2); c.lineTo(x + 3.2, y + 3.2);
+      c.moveTo(x + 3.2, y - 3.2); c.lineTo(x - 3.2, y + 3.2);
+      c.stroke();
+    }
+    // 标签
+    const label = opts.labelOverride || n.label;
+    c.font = '600 12px "PingFang SC","Microsoft YaHei",sans-serif';
+    c.fillStyle = dead ? 'rgba(147,162,196,.75)' : (opts.labelColor || '#dbe4ff');
+    c.textBaseline = 'bottom';
+    c.textAlign = 'center';
+    let lx = x;
+    if (x < 70) { c.textAlign = 'left'; lx = x - 8; }
+    else if (x > this.w - 70) { c.textAlign = 'right'; lx = x + 8; }
+    c.fillText(label, lx, y - 14);
+    if (!opts.noYear) {
+      c.font = '600 11px ui-monospace,Consolas,monospace';
+      c.fillStyle = 'rgba(147,162,196,.8)';
+      c.textBaseline = 'top';
+      c.textAlign = 'center';
+      c.fillText(String(n.year), x, y + 22);
+    }
+    c.globalAlpha = 1;
+  }
+  drawDependency(from, to, alpha) {
+    const c = this.ctx, y = this.timelineY;
+    const x1 = this.xOf(from.year) + 12, x2 = this.xOf(to.year) - 12;
+    if (x2 <= x1) return;
+    c.globalAlpha = (alpha == null ? 1 : alpha) * 0.65;
+    c.strokeStyle = 'rgba(56,224,255,.5)'; c.lineWidth = 1.5;
+    c.beginPath(); c.moveTo(x1, y); c.lineTo(x2 - 5, y); c.stroke();
+    c.beginPath();
+    c.moveTo(x2, y); c.lineTo(x2 - 6, y - 3.6); c.lineTo(x2 - 6, y + 3.6);
+    c.closePath(); c.fillStyle = 'rgba(56,224,255,.6)'; c.fill();
+    c.globalAlpha = 1;
+  }
+  drawTraveler(year, y, opts) {
+    opts = opts || {};
+    const c = this.ctx;
+    const x = this.xOf(year);
+    c.globalAlpha = 1;
+    c.shadowColor = C.traveler; c.shadowBlur = 16;
+    c.beginPath(); c.arc(x, y, 9, 0, Math.PI * 2);
+    c.fillStyle = opts.dragging ? '#fff' : C.traveler; c.fill();
+    c.shadowBlur = 0;
+    c.beginPath(); c.arc(x, y, 3.4, 0, Math.PI * 2);
+    c.fillStyle = '#06121a'; c.fill();
+    c.font = '700 12px "PingFang SC","Microsoft YaHei",sans-serif';
+    c.fillStyle = C.traveler; c.textAlign = 'center'; c.textBaseline = 'top';
+    c.fillText('你', x, y + 12);
+    if (opts.dragging) {
+      c.font = '600 12px ui-monospace,Consolas,monospace';
+      c.fillStyle = '#fff';
+      c.fillText('停在 ' + Math.round(year) + ' 年', x, y - 30);
+    }
+  }
+  drawLoopArc(fromYear, toYear, y, color, alpha) {
+    const c = this.ctx;
+    const x1 = this.xOf(fromYear), x2 = this.xOf(toYear);
+    const lift = Math.min(120, Math.abs(x1 - x2) * 0.42 + 40);
+    c.globalAlpha = alpha == null ? 0.9 : alpha;
+    c.strokeStyle = color; c.lineWidth = 2; c.setLineDash([6, 5]);
+    c.beginPath();
+    c.moveTo(x1, y);
+    c.quadraticCurveTo((x1 + x2) / 2, y - lift, x2, y);
+    c.stroke();
+    c.setLineDash([]);
+    // 箭头
+    const ang = Math.atan2(y - (y - lift * 0.62), x2 - (x1 + x2) / 2);
+    c.save();
+    c.translate(x2, y - 4); c.rotate(ang + Math.PI / 2);
+    c.beginPath(); c.moveTo(0, 0); c.lineTo(-4.5, -8); c.lineTo(4.5, -8);
+    c.closePath(); c.fillStyle = color; c.fill();
+    c.restore();
+    c.globalAlpha = 1;
+  }
+  drawGlitch(strength) {
+    if (strength <= 0.01) return;
+    const c = this.ctx;
+    for (let i = 0; i < 7; i++) {
+      const y = Math.random() * this.h;
+      c.globalAlpha = 0.05 + Math.random() * 0.11 * strength;
+      c.fillStyle = C.danger;
+      c.fillRect(0, y, this.w, 1 + Math.random() * 7);
+    }
+    c.globalAlpha = 0.5 * strength;
+    c.strokeStyle = C.danger; c.lineWidth = 3;
+    c.strokeRect(2, 2, this.w - 4, this.h - 4);
+    c.globalAlpha = 1;
+  }
+  drawBanner(text, sub, color) {
+    const c = this.ctx;
+    c.textAlign = 'center';
+    c.fillStyle = color;
+    c.font = '800 26px "PingFang SC","Microsoft YaHei",sans-serif';
+    c.fillText(text, this.w / 2, this.h * 0.26);
+    if (sub) {
+      c.font = '600 12px ui-monospace,Consolas,monospace';
+      c.fillStyle = 'rgba(219,228,255,.75)';
+      c.fillText(sub, this.w / 2, this.h * 0.26 + 22);
+    }
+  }
+  markDead(id, delay) {
+    const n = this.nodes.find(x => x.id === id);
+    if (n && n.state !== 'dead') {
+      n.state = 'dead';
+      n.deadAt = this.t + (delay || 0);
+      const x = this.xOf(n.year);
+      setTimeout(() => this.burst(x, this.timelineY, C.dead, 14), Math.max(0, (delay || 0) * 1000));
+    }
+  }
+  reviveAll() {
+    this.nodes.forEach(n => { n.state = 'normal'; n.deadAt = -1; });
+    this.particles = [];
+  }
+}
+
+/* ================= 第 01 章:存在之链 ================= */
+class ChainScene extends Scene {
+  constructor(canvas) {
+    super(canvas, 1);
+    this.revealed = 0;
+    this.nextAt = 0.6;
+  }
+  restart() { this.revealed = 0; this.nextAt = this.t + 0.5; this.particles = []; }
+  update(dt) {
+    super.update(dt);
+    if (this.revealed < EVENTS.length && this.t >= this.nextAt) {
+      this.revealed++;
+      this.nextAt = this.t + 0.75;
+      const n = this.nodes[this.revealed - 1];
+      this.burst(this.xOf(n.year), this.timelineY, n.crucial ? C.crucial : C.node, 12);
+      const cap = $('#ch1-caption');
+      if (cap) {
+        cap.textContent = '第 ' + this.revealed + ' 环:' + n.label + '(' + n.year + ')' +
+          (this.revealed === 1 ? ' —— 一切从这里开始' : ' —— 依赖上一环,否则不存在');
+      }
+    }
+  }
+  draw() {
+    this.begin();
+    this.drawParticles();
+    this.drawAxis(1);
+    for (let i = 0; i < this.revealed - 1; i++) this.drawDependency(this.nodes[i], this.nodes[i + 1], 1);
+    this.nodes.forEach((n, i) => {
+      if (i < this.revealed) {
+        this.drawNode(n, { glow: n.crucial ? 20 : 14 });
+      } else {
+        const c = this.ctx, x = this.xOf(n.year);
+        c.globalAlpha = 0.18;
+        c.beginPath(); c.arc(x, this.timelineY, 7, 0, Math.PI * 2);
+        c.strokeStyle = 'rgba(148,163,184,.6)'; c.lineWidth = 1.5; c.stroke();
+        c.globalAlpha = 1;
+      }
+    });
+  }
+}
+
+/* ================= 第 02 章:亲手制造悖论 ================= */
+class ParadoxScene extends Scene {
+  constructor(canvas) {
+    super(canvas, 2);
+    this.travelerYear = 2040;
+    this.travelerY = 0;
+    this.layout();
+    this.dragging = false;
+    this.phase = 'idle';       // idle | armed | fired | paradox
+    this.glitch = 0;
+    this.onChange = null;
+    this._bind();
+    this.reset();
+  }
+  layout() { super.layout(); this.travelerY = this.timelineY + 62; }
+  reset() {
+    this.reviveAll();
+    this.travelerYear = 2040;
+    this.phase = 'idle';
+    this.glitch = 0;
+    this._emit();
+  }
+  _emit() { if (this.onChange) this.onChange(this); }
+  _bind() {
+    const cv = this.canvas;
+    const pos = e => {
+      const r = cv.getBoundingClientRect ? cv.getBoundingClientRect() : { left: 0, top: 0 };
+      return { x: e.clientX - r.left, y: e.clientY - r.top };
+    };
+    cv.addEventListener('pointerdown', e => {
+      if (this.phase === 'fired' || this.phase === 'paradox') return;
+      const p = pos(e);
+      const tx = this.xOf(this.travelerYear);
+      if (Math.hypot(p.x - tx, p.y - this.travelerY) < 30) {
+        this.dragging = true;
+        if (cv.setPointerCapture && e.pointerId != null) { try { cv.setPointerCapture(e.pointerId); } catch (err) {} }
+        this._emit();
+      }
+    });
+    cv.addEventListener('pointermove', e => {
+      if (!this.dragging) return;
+      const p = pos(e);
+      this.setTravelerYear(this.yearOf(p.x));
+    });
+    const end = () => { if (this.dragging) { this.dragging = false; this._emit(); } };
+    cv.addEventListener('pointerup', end);
+    cv.addEventListener('pointercancel', end);
+    cv.addEventListener('pointerleave', end);
+  }
+  setTravelerYear(y) {
+    if (this.phase === 'fired' || this.phase === 'paradox') return;
+    this.travelerYear = clamp(y, 1910, 2045);
+    this.phase = this.travelerYear < 1945 ? 'armed' : 'idle';
+    this._emit();
+  }
+  fire() {
+    if (this.phase !== 'armed') return false;
+    this.phase = 'fired';
+    this.glitch = 0.25;
+    // 逻辑状态立即一致,视觉错峰消失
+    this.markDead('gpa', 0.15);      // 祖父被杀
+    this.markDead('meet', 0.85);     // 相遇不再发生
+    this.markDead('father', 1.5);    // 父亲未出生
+    this.markDead('you', 2.15);      // 你未出生
+    const self = this;
+    setTimeout(() => { self.phase = 'paradox'; self.glitch = 1; self._emit(); }, 2700);
+    this._emit();
+    return true;
+  }
+  update(dt) {
+    super.update(dt);
+    if (this.glitch > 0) this.glitch = Math.max(this.phase === 'paradox' ? 0.55 : 0, this.glitch - dt * 0.35);
+    if (this.phase === 'paradox' && Math.random() < 0.06) {
+      this.burst(this.xOf(1995) + (Math.random() - 0.5) * 60, this.timelineY, C.danger, 2);
+    }
+  }
+  draw() {
+    this.begin();
+    // 时间旅行弧:2040 → 当前停留年份
+    if (this.travelerYear < 2035) {
+      this.drawLoopArc(2040, this.travelerYear, this.timelineY, 'rgba(56,224,255,.75)', 0.85);
+    }
+    this.drawAxis(1);
+    for (let i = 0; i < this.nodes.length - 1; i++) this.drawDependency(this.nodes[i], this.nodes[i + 1], 1);
+    this.nodes.forEach(n => this.drawNode(n));
+    if (this.phase !== 'paradox') this.drawTraveler(this.travelerYear, this.travelerY, { dragging: this.dragging });
+    this.drawParticles();
+    if (this.phase === 'paradox') {
+      this.drawGlitch(this.glitch);
+      this.drawBanner('悖论成立', '你杀死了祖父 —— 可是你还站在这里扣着扳机', C.danger);
+      const c = this.ctx;
+      c.font = '600 12px ui-monospace,Consolas,monospace';
+      c.fillStyle = 'rgba(251,113,133,.85)';
+      c.textAlign = 'center';
+      c.fillText('祖父死了 → 父亲不存在 → 你从未出生 → 但你在这里', this.w / 2, this.h * 0.26 + 46);
+      c.fillText('↺ 因果闭环自我否定', this.w / 2, this.h * 0.26 + 66);
+    }
+  }
+}
+
+/* ================= 第 04 章:自洽性原则 ================= */
+const FAILURES = [
+  '枪卡壳了 —— 只听见一声「咔哒」',
+  '你踩到香蕉皮,当街摔倒',
+  '子弹打偏了,只打飞了他的帽子',
+  '你被巡警当成可疑分子带走了',
+  '检查弹匣:里面根本没有子弹',
+  '祖父那天临时改了行程,你白等了一整天',
+  '你突然剧烈头痛,手指完全使不上力',
+  '有人从背后撞了你一下,枪掉进了河里'
+];
+class NovikovScene extends Scene {
+  constructor(canvas) {
+    super(canvas, 4);
+    this.attempts = 0;
+    this.pulse = 0;
+    this.floaters = [];
+    this.onAttempt = null;
+  }
+  tryKill() {
+    this.attempts++;
+    this.pulse = 1;
+    const msg = FAILURES[Math.floor(Math.random() * FAILURES.length)];
+    const n = this.nodes[0];
+    this.floaters.push({ text: msg, x: this.xOf(n.year), y: this.timelineY - 30, life: 1, vy: -26 });
+    this.burst(this.xOf(n.year), this.timelineY, C.danger, 10);
+    if (this.onAttempt) this.onAttempt(this.attempts, msg);
+    return msg;
+  }
+  reset() { this.attempts = 0; this.floaters = []; this.pulse = 0; this.reviveAll(); }
+  update(dt) {
+    super.update(dt);
+    if (this.pulse > 0) this.pulse = Math.max(0, this.pulse - dt * 1.4);
+    for (let i = this.floaters.length - 1; i >= 0; i--) {
+      const f = this.floaters[i];
+      f.life -= dt * 0.42; f.y += f.vy * dt;
+      if (f.life <= 0) this.floaters.splice(i, 1);
+    }
+  }
+  draw() {
+    this.begin();
+    this.drawParticles();
+    const glow = 10 + Math.sin(this.t * 2.2) * 4;
+    this.drawAxis(1);
+    for (let i = 0; i < this.nodes.length - 1; i++) this.drawDependency(this.nodes[i], this.nodes[i + 1], 1);
+    this.nodes.forEach(n => this.drawNode(n, { glow: n.crucial ? glow + 8 : glow }));
+    if (this.pulse > 0.02) {
+      const c = this.ctx;
+      c.globalAlpha = this.pulse * 0.28;
+      c.fillStyle = '#fff';
+      c.fillRect(0, 0, this.w, this.h);
+      c.globalAlpha = 1;
+    }
+    const c = this.ctx;
+    c.textAlign = 'center';
+    c.font = '600 12px ui-monospace,Consolas,monospace';
+    c.fillStyle = 'rgba(52,211,153,.9)';
+    c.fillText('时间线自洽 ✓  (成功改变历史:' + 0 + ' 次)', this.w / 2, 26);
+    for (const f of this.floaters) {
+      c.globalAlpha = Math.max(0, Math.min(1, f.life));
+      c.font = '700 12px "PingFang SC","Microsoft YaHei",sans-serif';
+      c.fillStyle = C.danger;
+      c.fillText(f.text, clamp(f.x, 120, this.w - 120), f.y);
+      c.globalAlpha = 1;
+    }
+    if (this.attempts === 0) {
+      c.font = '600 13px "PingFang SC","Microsoft YaHei",sans-serif';
+      c.fillStyle = 'rgba(147,162,196,.8)';
+      c.fillText('点击下方按钮,试着改写历史', this.w / 2, this.h * 0.22);
+    }
+  }
+}
+
+/* ================= 第 05 章:平行宇宙分叉 ================= */
+class BranchScene extends Scene {
+  constructor(canvas) {
+    super(canvas, 5);
+    this.phase = 'single';   // single | branching | branched
+    this.p = 0;              // 分叉进度
+    this.offset = 0;
+    this.onChange = null;
+    this.nodesB = [
+      { id: 'gpaB', year: 1920, label: '祖父(被杀)', crucial: true, state: 'normal', deadAt: -1 },
+      { id: 'endB', year: 1945, label: '这条线没有你', state: 'normal', deadAt: -1 }
+    ];
+  }
+  layout() { super.layout(); this.offset = Math.round(this.h * 0.2); }
+  reset() { this.phase = 'single'; this.p = 0; this.nodesB.forEach(n => { n.state = 'normal'; n.deadAt = -1; }); this._emit(); }
+  _emit() { if (this.onChange) this.onChange(this); }
+  bifurcate() {
+    if (this.phase !== 'single') return false;
+    this.phase = 'branching';
+    const self = this;
+    setTimeout(() => {
+      self.phase = 'branched';
+      self.burst(self.xOf(1945), self.timelineY, C.branch, 26);
+      self._emit();
+    }, 1500);
+    this._emit();
+    return true;
+  }
+  update(dt) {
+    super.update(dt);
+    if (this.phase === 'branching') this.p = Math.min(1, this.p + dt / 1.4);
+    else if (this.phase === 'branched') this.p = 1;
+  }
+  draw() {
+    this.begin();
+    this.drawParticles();
+    const c = this.ctx;
+    const yA = this.timelineY - this.offset * this.p;
+    const yB = this.timelineY + this.offset * this.p;
+    const xSplit = this.xOf(1945);
+    const xEnd = this.xOf(Y_MAX);
+    // 主线(A 线)
+    const g = c.createLinearGradient(0, 0, this.w, 0);
+    g.addColorStop(0, 'rgba(56,224,255,0)');
+    g.addColorStop(.15, 'rgba(56,224,255,.6)');
+    g.addColorStop(1, 'rgba(56,224,255,.35)');
+    c.strokeStyle = g; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(this.xOf(Y_MIN), yA); c.lineTo(xSplit, yA);
+    if (this.p > 0) c.lineTo(xEnd, yA);
+    c.stroke();
+    // 刻度(仅在未分叉时)
+    if (this.p < 0.05) this.drawAxis(1);
+    else {
+      c.font = '600 10px ui-monospace,Consolas,monospace';
+      c.fillStyle = 'rgba(147,162,196,.6)';
+      c.textAlign = 'center'; c.textBaseline = 'top';
+      for (let yr = 1920; yr <= 2040; yr += 40) {
+        const x = this.xOf(yr);
+        c.beginPath(); c.moveTo(x, yA - 4); c.lineTo(x, yA + 4);
+        c.strokeStyle = 'rgba(148,163,184,.4)'; c.lineWidth = 1; c.stroke();
+        c.fillText(String(yr), x, yA + 7);
+      }
+    }
+    // 分叉(B 线)
+    if (this.p > 0) {
+      c.strokeStyle = 'rgba(167,139,250,.75)'; c.lineWidth = 2;
+      c.beginPath();
+      c.moveTo(xSplit, yA);
+      c.quadraticCurveTo(xSplit + 60, yB, Math.min(xEnd, xSplit + 190), yB);
+      c.lineTo(xEnd, yB);
+      c.stroke();
+      c.font = '700 12px ui-monospace,Consolas,monospace';
+      c.fillStyle = C.branch; c.textAlign = 'left'; c.textBaseline = 'bottom';
+      c.fillText('世界线 B:祖父死亡 → 没有父亲 → 没有你', xSplit + 20, yB - 12);
+    }
+    // 主线标签与节点
+    c.font = '700 12px ui-monospace,Consolas,monospace';
+    c.fillStyle = C.node;
+    c.textAlign = 'left'; c.textBaseline = 'bottom';
+    c.fillText('世界线 A:你来自这里(完好无损)', this.xOf(Y_MIN) + 4, yA - 40);
+    this.nodes.forEach(n => this.drawNode(n, { y: yA, glow: 12 }));
+    if (this.p > 0) {
+      const gb = this.nodesB[0];
+      this.drawNode(gb, { y: yB, glow: 12, color: C.branch });
+      if (this.phase === 'branched') {
+        gb.state = 'dead';
+        this.drawNode(gb, { y: yB, glow: 8 });
+      }
+      const endB = this.nodesB[1];
+      const c2 = this.ctx;
+      c2.globalAlpha = 0.75 * this.p;
+      c2.font = '600 12px "PingFang SC","Microsoft YaHei",sans-serif';
+      c2.fillStyle = 'rgba(167,139,250,.9)';
+      c2.textAlign = 'center'; c2.textBaseline = 'bottom';
+      c2.fillText('开枪的你留在这里', this.xOf(1995), yB - 16);
+      c2.globalAlpha = 1;
+    }
+    // 开枪点标记
+    if (this.p > 0.1) {
+      c.globalAlpha = Math.min(1, this.p * 1.5);
+      c.beginPath(); c.arc(xSplit, lerp(yA, yB, 0.5), 14, 0, Math.PI * 2);
+      c.strokeStyle = C.danger; c.lineWidth = 2; c.stroke();
+      c.font = '700 11px ui-monospace,Consolas,monospace';
+      c.fillStyle = C.danger; c.textAlign = 'center'; c.textBaseline = 'top';
+      c.fillText('分叉点 1945', xSplit, lerp(yA, yB, 0.5) + 18);
+      c.globalAlpha = 1;
+    }
+    if (this.phase === 'branched') this.drawBanner('悖论消解', '你来自 A 线,杀掉的是 B 线的祖父', C.ok);
+  }
+}
+
+/* ================= 第 06 章:宿命闭环 + 保护猜想 ================= */
+const FATE = [
+  { title: '空包弹', text: '枪里装的其实是空包弹。枪声惊跑了正要抢劫祖父的歹徒 —— 你非但没杀他,还救了他一命。' },
+  { title: '认亲', text: '你根本没找到他。祖父把风尘仆仆的你当成年迈的远亲收留,而你无意中把「未来的故事」讲给了他和身边那位姑娘听。' },
+  { title: '打偏', text: '子弹打偏,只打飞了他的帽子。惊慌中他跑进街角咖啡馆,在那里遇见了后来成为你祖母的人。' },
+  { title: '意外媒人', text: '你在酒馆大谈未来的世界有多糟,祖父听得入迷,决定和身边那位姑娘一起出发去看看 —— 那位姑娘就是你祖母。' },
+  { title: '枪卡壳', text: '扳机卡住了。你在那一年待了二十年也没修好它 —— 而这二十年里,祖父结了婚,你父亲出生了。' }
+];
+class FateScene extends Scene {
+  constructor(canvas) {
+    super(canvas, 6);
+    this.solved = false;
+    this.hawking = 0;
+    this.onReveal = null;
+  }
+  reset() { this.solved = false; this.hawking = 0; this.reviveAll(); }
+  reveal() {
+    this.solved = true;
+    const s = FATE[Math.floor(Math.random() * FATE.length)];
+    this.burst(this.xOf(1945), this.timelineY, C.ok, 22);
+    if (this.onReveal) this.onReveal(s);
+    return s;
+  }
+  hawkingTry() {
+    this.hawking = 1;
+    this.burst(this.xOf(1995), this.timelineY - 40, C.danger, 30);
+    return this.hawking;
+  }
+  update(dt) {
+    super.update(dt);
+    if (this.hawking > 0) this.hawking = Math.max(0, this.hawking - dt * 0.5);
+  }
+  draw() {
+    this.begin();
+    if (this.solved) this.drawLoopArc(2040, 1945, this.timelineY, 'rgba(52,211,153,.8)', 0.9);
+    this.drawAxis(1);
+    for (let i = 0; i < this.nodes.length - 1; i++) this.drawDependency(this.nodes[i], this.nodes[i + 1], 1);
+    this.nodes.forEach(n => this.drawNode(n, { glow: this.solved ? 20 : 10, color: this.solved ? C.ok : C.node }));
+    this.drawParticles();
+    const c = this.ctx;
+    c.textAlign = 'center'; c.textBaseline = 'top';
+    if (this.solved) {
+      c.font = '700 13px "PingFang SC","Microsoft YaHei",sans-serif';
+      c.fillStyle = C.ok;
+      c.fillText('闭环自洽:你回到过去,正是为了完成这段历史 ✓', this.w / 2, 18);
+    }
+    if (this.hawking > 0.02) {
+      c.globalAlpha = this.hawking * 0.5;
+      c.fillStyle = '#fff'; c.fillRect(0, 0, this.w, this.h);
+      c.globalAlpha = 1;
+      this.drawGlitch(this.hawking);
+      this.drawBanner('宇宙拒绝', '量子效应摧毁了时间通道', C.danger);
+    }
+  }
+}
+
+/* ================= 章节 2 交互接线 ================= */
+const paradox = new ParadoxScene($('#ch2-canvas'));
+const ch2Status = $('#ch2-status');
+const ch2Fire = $('#ch2-fire');
+const ch2Hint = $('#ch2-hint');
+paradox.onChange = sc => {
+  if (sc.phase === 'idle') {
+    ch2Fire.disabled = true;
+    ch2Hint.textContent = '提示:拖动那个发光的「你」';
+    ch2Status.className = 'status';
+    ch2Status.textContent = '请把「你」拖到 1945 年之前。';
+  } else if (sc.phase === 'armed') {
+    ch2Fire.disabled = false;
+    ch2Hint.textContent = '目标在射程内(你停在 ' + Math.round(sc.travelerYear) + ' 年)';
+    ch2Status.className = 'status warn';
+    ch2Status.textContent = '祖父还年轻……扣动扳机?';
+  } else if (sc.phase === 'fired') {
+    ch2Fire.disabled = true;
+    ch2Status.className = 'status bad';
+    ch2Status.textContent = '祖父倒下了。因果链正在一节一节断裂……';
+  } else if (sc.phase === 'paradox') {
+    ch2Fire.disabled = true;
+    ch2Status.className = 'status bad';
+    ch2Status.textContent = '悖论爆发:祖父死了 → 父亲不存在 → 你从未出生 → 可你正站在这里。';
+  }
+};
+ch2Fire.onclick = () => paradox.fire();
+paradox.onChange(paradox); // 初始化 UI 与场景状态保持一致
+$('#ch2-reset').onclick = () => { paradox.reset(); ch2Hint.textContent = '提示:拖动那个发光的「你」'; };
+
+/* ================= 章节 1 ================= */
+const chainScene = new ChainScene($('#ch1-canvas'));
+$('#ch1-replay').onclick = () => {
+  chainScene.restart();
+  const cap = $('#ch1-caption');
+  if (cap) cap.textContent = '重播中…注意每一环是如何依赖上一环的';
+};
+
+/* ================= 章节 4 ================= */
+const novikov = new NovikovScene($('#ch4-canvas'));
+const ch4Count = $('#ch4-count');
+const ch4Log = $('#ch4-log');
+novikov.onAttempt = (n, msg) => {
+  ch4Count.textContent = '尝试 ' + n + ' 次 · 成功 0 次';
+  const li = document.createElement('li');
+  li.innerHTML = '第 ' + n + ' 次:<b>' + msg + '</b>';
+  ch4Log.appendChild(li);
+  ch4Log.scrollTop = ch4Log.scrollHeight;
+};
+$('#ch4-try').onclick = () => novikov.tryKill();
+$('#ch4-reset').onclick = () => {
+  novikov.reset();
+  ch4Count.textContent = '尝试 0 次 · 成功 0 次';
+  ch4Log.innerHTML = '';
+};
+
+/* ================= 章节 5 ================= */
+const branch = new BranchScene($('#ch5-canvas'));
+const ch5Status = $('#ch5-status');
+branch.onChange = sc => {
+  if (sc.phase === 'single') {
+    ch5Status.className = 'status';
+    ch5Status.textContent = '只有一条时间线。点击按钮开枪,看它如何分裂。';
+  } else if (sc.phase === 'branching') {
+    ch5Status.className = 'status warn';
+    ch5Status.textContent = '时间线正在分叉……';
+  } else {
+    ch5Status.className = 'status ok';
+    ch5Status.textContent = '悖论消解:你杀死的是世界线 B 的祖父;你来自世界线 A —— 那条线上的你,安然无恙。';
+  }
+};
+$('#ch5-shoot').onclick = () => branch.bifurcate();
+$('#ch5-reset').onclick = () => branch.reset();
+
+/* ================= 章节 6 ================= */
+const fate = new FateScene($('#ch6-canvas'));
+const ch6Story = $('#ch6-story');
+const ch6Conclusion = $('#ch6-conclusion');
+fate.onReveal = s => {
+  ch6Story.className = 'status';
+  ch6Story.textContent = '【' + s.title + '】' + s.text;
+  ch6Conclusion.hidden = false;
+};
+$('#ch6-reveal').onclick = () => fate.reveal();
+$('#ch6-reset').onclick = () => {
+  fate.reset();
+  ch6Story.className = 'status';
+  ch6Story.textContent = '点击按钮,回到 1945 年,看看你那一枪其实干了什么。';
+  ch6Conclusion.hidden = true;
+};
+$('#ch6-hawking').onclick = () => {
+  fate.hawkingTry();
+  const stage = $('#ch6-stage');
+  if (stage) { stage.classList.remove('flash'); void stage.offsetWidth; stage.classList.add('flash'); }
+  $('#ch6-hawking-result').className = 'status bad';
+  $('#ch6-hawking-result').textContent = '量子效应在通道成形的瞬间把它摧毁了。霍金:物理定律不允许闭合类时曲线形成 —— 「宇宙保护自己的历史」。';
+};
+
+/* ================= 章节 3:因果闭环(纯 DOM) ================= */
+const CHAIN_STEPS = [
+  '你能回到过去',
+  '你杀死了祖父',
+  '祖父没能留下后代 → 父亲不存在',
+  '你从未出生',
+  '你不能回到过去'
+];
+(function buildChain() {
+  const box = $('#ch3-chain');
+  CHAIN_STEPS.forEach((txt, i) => {
+    const d = document.createElement('div');
+    d.className = 'chain-step';
+    d.innerHTML = '<span class="idx">' + (i + 1) + '</span>' + txt;
+    box.appendChild(d);
+  });
+  const steps = $$('#ch3-chain .chain-step');
+  let k = 0;
+  setInterval(() => {
+    steps.forEach((s, i) => {
+      s.classList.toggle('active', i === k);
+      s.classList.toggle('contradiction', i === k && k === steps.length - 1);
+    });
+    k = (k + 1) % steps.length;
+  }, 1100);
+})();
+
+/* ================= 章节 7:小测验 ================= */
+const QUIZ = [
+  { q: '祖父悖论的核心矛盾是什么?', opts: ['祖父比你先出生', '一个事件推翻了自己的前提(自指否定)', '时间机器太耗电', '祖父不喜欢你'], ans: 1, explain: '能回到过去 ⇒ 杀死祖父 ⇒ 你不会出生 ⇒ 你不能回到过去。命题推出了自己的否定。' },
+  { q: '诺维科夫「自洽性原则」主张什么?', opts: ['时间旅行不可能', '会引发矛盾的事件概率为零,宇宙只允许自洽历史', '历史可以被随意改写', '祖父永远杀不死'], ans: 1, explain: '不是禁止,而是这类事件的概率测度为零:枪会卡壳、你会滑倒,矛盾根本轮不到发生。' },
+  { q: '平行宇宙(多世界)解法如何消解悖论?', opts: ['你杀死的是另一分支的祖父,你来自原来的分支', '你其实没开枪', '祖父是机器人', '时间线会自我修复'], ans: 0, explain: '开枪使时间线分叉:被杀的是世界线 B 的祖父,你来自世界线 A,那条线完好无损。' },
+  { q: '霍金的「时间线保护猜想」认为?', opts: ['时间旅行者必须买保险', '物理定律会阻止闭合类时曲线形成', '祖父悖论无解', '平行宇宙不存在'], ans: 1, explain: '1992 年提出:量子效应会在时间机器即将成功时摧毁它,宇宙保护自己的历史。' },
+  { q: '「单一自洽时间线」(宿命闭环)意味着?', opts: ['你怎么做都无法改变过去,你的行动本来就是历史的一部分', '过去可以被改写', '世界上有无数条时间线', '时间不存在'], ans: 0, explain: '如《哈利·波特与阿兹卡班的囚徒》:你以为在改变过去,其实你正是在完成过去。' }
+];
+let qi = 0, qscore = 0;
+function quizRender() {
+  const wrap = $('#quiz-card');
+  if (qi >= QUIZ.length) {
+    wrap.innerHTML = '<div class="quiz-done"><div class="big">' + (qscore === QUIZ.length ? '🎉' : qscore >= 3 ? '😄' : '💪') + '</div><h3>得分:' + qscore + ' / ' + QUIZ.length + '</h3><p>' + (qscore === QUIZ.length ? '满分!你已经能拆解时间线了。' : qscore >= 3 ? '不错!回去把三个补丁再看一遍。' : '别灰心,重点是理解三种补丁的思路。') + '</p><button class="btn primary" id="quiz-restart">再测一次</button></div>';
+    $('#quiz-restart').onclick = () => { qi = 0; qscore = 0; quizRender(); };
+    return;
+  }
+  const item = QUIZ[qi];
+  wrap.innerHTML = '<div class="quiz-q"><span class="qno">第 ' + (qi + 1) + ' 题</span><h3>' + item.q + '</h3></div><div class="quiz-opts" id="quiz-opts"></div><div class="quiz-fb" id="quiz-fb"></div><button class="btn" id="quiz-next" style="display:none">下一题 →</button>';
+  const opts = $('#quiz-opts');
+  item.opts.forEach((t, i) => {
+    const b = document.createElement('button');
+    b.className = 'opt';
+    b.textContent = String.fromCharCode(65 + i) + '. ' + t;
+    b.onclick = () => {
+      if (b.dataset.locked) return;
+      opts.querySelectorAll('.opt').forEach(o => o.dataset.locked = '1');
+      if (i === item.ans) qscore++;
+      opts.querySelectorAll('.opt').forEach((o, j) => o.classList.add(j === item.ans ? 'correct' : 'wrong'));
+      $('#quiz-fb').innerHTML = '<div class="fb ' + (i === item.ans ? 'good' : 'bad') + '">' + (i === item.ans ? '✅ 正确!' : '❌ 不对哦') + '<p>' + item.explain + '</p></div>';
+      const next = $('#quiz-next');
+      next.style.display = '';
+      next.textContent = qi === QUIZ.length - 1 ? '看结果 🏁' : '下一题 →';
+    };
+    opts.appendChild(b);
+  });
+  $('#quiz-next').onclick = () => { qi++; quizRender(); };
+}
+quizRender();
+
+/* ================= 导航 ================= */
+const CHAPTERS = $$('.chapter');
+let cur = 0;
+const ALL_SCENES = [
+  { chapter: 1, scene: chainScene },
+  { chapter: 2, scene: paradox },
+  { chapter: 4, scene: novikov },
+  { chapter: 5, scene: branch },
+  { chapter: 6, scene: fate }
+];
+let activeScenes = [];
+const navDots = $('#nav-dots');
+CHAPTERS.forEach((_, i) => {
+  const b = document.createElement('button');
+  b.className = 'dot';
+  b.textContent = i;
+  b.title = '第 ' + i + ' 节';
+  b.onclick = () => go(i);
+  navDots.appendChild(b);
+});
+function activateScenes(i) {
+  activeScenes = ALL_SCENES.filter(s => s.chapter === i).map(s => s.scene);
+  activeScenes.forEach(s => { s.resize(); s.t = s.t; });
+}
+function go(i) {
+  cur = clamp(i, 0, CHAPTERS.length - 1);
+  CHAPTERS.forEach((c, idx) => c.classList.toggle('active', idx === cur));
+  $$('#nav-dots .dot').forEach((d, idx) => {
+    d.classList.toggle('on', idx === cur);
+    d.classList.toggle('done', idx < cur);
+  });
+  $('#prev-btn').disabled = cur === 0;
+  $('#next-btn').disabled = cur === CHAPTERS.length - 1;
+  $('#prog-fill').style.width = ((cur + 1) / CHAPTERS.length * 100) + '%';
+  $('#prog-text').textContent = (cur + 1) + ' / ' + CHAPTERS.length;
+  scrollTo({ top: 0, behavior: 'smooth' });
+  activateScenes(cur);
+}
+$('#prev-btn').onclick = () => go(cur - 1);
+$('#next-btn').onclick = () => go(cur + 1);
+addEventListener('keydown', e => {
+  const t = e.target;
+  if (t && (t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA')) return;
+  if (e.key === 'ArrowRight') go(cur + 1);
+  if (e.key === 'ArrowLeft') go(cur - 1);
+});
+go(0);
+activateScenes(0);
+
+/* ================= 主循环 ================= */
+let lastTs = 0;
+function loop(ts) {
+  if (!lastTs) lastTs = ts;
+  const dt = Math.min(0.05, (ts - lastTs) / 1000);
+  lastTs = ts;
+  for (const s of activeScenes) { s.update(dt); s.draw(); }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+/* 暴露给调试/测试 */
+window.__gf = { paradox, chainScene, novikov, branch, fate, go, getCur: () => cur };
+document.body.dataset.ready = '1';
+</script>
+</body>
+</html>

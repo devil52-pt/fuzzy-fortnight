@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="反直觉研究所:三个用错直觉就想不通的知识点——补码、祖父悖论、斯多葛主义,每一个都配了一台能动手的模型。">
+<title>反直觉研究所 · 三个可动手的知识模型</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✦</text></svg>">
+<style>
+:root{
+  --bg:#05070e;
+  --txt:#e8eefc;
+  --dim:#93a4c4;
+  --dim2:#5f6f92;
+  --line:rgba(255,255,255,.09);
+  --tc:#22d3ee;   /* 补码 */
+  --gp:#a78bfa;   /* 祖父悖论 */
+  --st:#d9b26a;   /* 斯多葛 */
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+html{scroll-behavior:smooth;}
+body{
+  min-height:100vh; color:var(--txt); overflow-x:hidden;
+  font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,sans-serif;
+  background:
+    radial-gradient(1100px 700px at 72% -12%, rgba(90,60,190,.22), transparent 62%),
+    radial-gradient(900px 640px at 8% 108%, rgba(10,90,120,.2), transparent 60%),
+    var(--bg);
+}
+/* ---------- 星野背景 ---------- */
+#sky{position:fixed; inset:0; z-index:0; display:block;}
+.cover,.works{position:relative; z-index:1;}
+/* ---------- 首屏 ---------- */
+.cover{
+  min-height:100vh; display:flex; flex-direction:column; align-items:center;
+  padding:clamp(48px,9vh,110px) 22px 40px; text-align:center;
+}
+.kicker{
+  font:600 11.5px/1 ui-monospace,"Cascadia Mono",Consolas,monospace;
+  letter-spacing:.42em; text-transform:uppercase; color:var(--st); opacity:.82;
+  animation:fadeUp .9s ease both;
+}
+h1{
+  margin-top:18px; font-size:clamp(38px,8.4vw,86px); font-weight:800; letter-spacing:.06em; line-height:1.05;
+  background:linear-gradient(100deg,#8df1ff,#c0aaff 46%,#f2d59c);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+  animation:fadeUp .9s .08s ease both;
+}
+.rule{
+  width:min(340px,62vw); height:1px; margin:22px auto 0;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.42),transparent);
+  animation:fadeUp .9s .16s ease both;
+}
+.sub{
+  margin-top:20px; max-width:600px; font-size:clamp(14px,2.4vw,16.5px); line-height:1.9; color:var(--dim);
+  animation:fadeUp .9s .24s ease both;
+}
+.sub b{color:#dce6fb; font-weight:600;}
+@keyframes fadeUp{from{opacity:0; transform:translateY(18px);} to{opacity:1; transform:none;}}
+@keyframes starIn{from{opacity:0; transform:translate(-50%,-50%) scale(.55);} to{opacity:1; transform:translate(-50%,-50%) scale(1);}}
+@keyframes bounce{0%,100%{transform:translateY(0);} 50%{transform:translateY(7px);}}
+/* ---------- 星图 ---------- */
+.constellation{
+  position:relative; width:min(880px,94vw); height:clamp(360px,52vh,460px);
+  margin-top:clamp(26px,5vh,52px);
+}
+.constellation::before{
+  content:''; position:absolute; left:50%; top:50%; width:min(560px,84%); aspect-ratio:1;
+  transform:translate(-50%,-50%); border:1px solid rgba(255,255,255,.05); border-radius:50%;
+}
+.links{position:absolute; inset:0; width:100%; height:100%; overflow:visible;}
+.lk{stroke:rgba(255,255,255,.13); stroke-width:1; vector-effect:non-scaling-stroke; transition:stroke .35s, stroke-width .35s;}
+.lk.on{stroke:rgba(255,255,255,.55); stroke-width:1.6;}
+.star{
+  position:absolute; width:150px; height:150px; transform:translate(-50%,-50%);
+  display:grid; place-items:center; text-decoration:none; color:inherit;
+  border-radius:50%; outline:none;
+  animation:starIn .8s ease both;
+}
+.star[data-key="tc"]{left:20%; top:33%; animation-delay:.36s;}
+.star[data-key="gp"]{left:77%; top:23%; animation-delay:.52s;}
+.star[data-key="st"]{left:57%; top:74%; animation-delay:.68s;}
+.orb{
+  width:23px; height:23px; border-radius:50%; background:var(--c);
+  box-shadow:0 0 12px var(--c), 0 0 36px var(--c), 0 0 80px rgba(255,255,255,.07);
+  transition:transform .35s cubic-bezier(.2,.7,.3,1.4), box-shadow .35s;
+}
+.sname{
+  position:absolute; top:calc(50% + 26px); font-size:15px; font-weight:600; letter-spacing:.18em;
+  color:var(--c); text-shadow:0 0 18px rgba(0,0,0,.8);
+}
+.star:hover .orb,.star:focus-visible .orb,.star:focus .orb{
+  transform:scale(1.45);
+  box-shadow:0 0 18px var(--c), 0 0 56px var(--c), 0 0 110px var(--c);
+}
+.sinfo{
+  position:absolute; top:calc(50% + 52px); left:50%; width:min(248px,74vw);
+  transform:translate(-50%,8px); opacity:0; pointer-events:none;
+  padding:13px 15px; border-radius:13px; text-align:left;
+  border:1px solid rgba(255,255,255,.1); background:rgba(9,13,24,.88);
+  backdrop-filter:blur(10px); transition:opacity .3s ease, transform .3s ease;
+}
+.star:hover .sinfo,.star:focus-visible .sinfo,.star:focus .sinfo{opacity:1; transform:translate(-50%,0);}
+.sinfo b{display:block; font-size:14.5px; color:#eaf1ff; font-weight:700;}
+.sinfo i{display:block; margin-top:5px; font-style:normal; font-size:13px; line-height:1.7; color:var(--dim);}
+.sinfo em{
+  display:block; margin-top:9px; font-style:normal;
+  font:600 11.5px/1 ui-monospace,"Cascadia Mono",Consolas,monospace; letter-spacing:.06em; color:var(--c);
+}
+.scroll-hint{
+  margin-top:auto; padding-top:30px; text-decoration:none; color:var(--dim2);
+  font:600 12px/1 ui-monospace,Consolas,monospace; letter-spacing:.18em;
+  animation:fadeUp .9s .9s ease both;
+}
+.scroll-hint span{display:inline-block; animation:bounce 2.2s ease-in-out infinite;}
+.scroll-hint:hover{color:var(--dim);}
+/* ---------- 第二屏:作品 ---------- */
+.works{max-width:1080px; margin:0 auto; padding:70px 22px 30px;}
+.works-title{
+  font:600 12px/1 ui-monospace,"Cascadia Mono",Consolas,monospace; letter-spacing:.36em;
+  color:var(--dim2); text-transform:uppercase; margin-bottom:24px;
+}
+.workgrid{display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:18px;}
+.work{
+  position:relative; overflow:hidden; display:flex; flex-direction:column;
+  padding:22px 22px 20px; border-radius:16px; border:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.012));
+  transition:transform .3s ease, border-color .3s ease, box-shadow .3s ease;
+}
+.work::before{content:''; position:absolute; inset:0 0 auto 0; height:2px; background:linear-gradient(90deg,var(--c),transparent 78%);}
+.work:hover{transform:translateY(-4px); border-color:rgba(255,255,255,.2); box-shadow:0 22px 48px rgba(0,0,0,.42);}
+.work-head{display:flex; align-items:center; gap:10px; margin-bottom:14px;}
+.idx{font:700 12px/1 ui-monospace,Consolas,monospace; letter-spacing:.14em; color:var(--dim2);}
+.wdot{width:8px; height:8px; border-radius:50%; background:var(--c); box-shadow:0 0 10px var(--c);}
+.work h3{font-size:19px; font-weight:700; letter-spacing:.03em;}
+.tagline{margin-top:8px; font-size:13.5px; color:var(--c); line-height:1.7;}
+.desc{margin-top:10px; font-size:13.5px; line-height:1.85; color:var(--dim); flex:1;}
+.stats{display:flex; flex-wrap:wrap; gap:14px; list-style:none; margin:16px 0 16px;}
+.stats li{font-size:12px; color:var(--dim2); font-family:ui-monospace,Consolas,monospace;}
+.stats b{color:#dbe5f8; font-size:14px; margin-right:3px;}
+.enter{
+  align-self:flex-start; text-decoration:none; font-size:13.5px; font-weight:600;
+  padding:9px 17px; border-radius:10px; border:1px solid var(--line); color:var(--txt);
+  transition:.22s;
+}
+.enter:hover{border-color:var(--c); color:var(--c); box-shadow:0 0 22px rgba(255,255,255,.07);}
+.work .enter::after{content:' →';}
+/* ---------- 页脚 ---------- */
+.foot{
+  margin-top:56px; padding-top:22px; border-top:1px solid var(--line);
+  display:flex; flex-wrap:wrap; gap:10px 22px; justify-content:space-between;
+  font-size:12.5px; color:var(--dim2); line-height:1.9;
+}
+.foot code{font-family:ui-monospace,Consolas,monospace; color:var(--dim);}
+/* ---------- 移动端:关视差、星体转静态排列 ---------- */
+@media (max-width:720px){
+  .constellation{height:auto; display:flex; flex-direction:column; gap:8px; margin-top:24px;}
+  .constellation::before,.links{display:none;}
+  .star{
+    position:static; transform:none; animation:fadeUp .7s ease both;
+    width:100%; height:auto; display:block; padding:14px 16px; border-radius:14px;
+    border:1px solid var(--line); background:rgba(255,255,255,.035);
+  }
+  .star[data-key]{left:auto; top:auto;}
+  .orb{display:inline-block; vertical-align:middle; width:14px; height:14px; margin-right:10px;}
+  .sname{position:static; display:inline-block; vertical-align:middle; font-size:15px;}
+  .sinfo{position:static; opacity:1; transform:none; width:auto; margin-top:10px; padding:0; border:none; background:none; backdrop-filter:none;}
+  .scroll-hint{margin-top:26px;}
+}
+/* ---------- 降级:减少动效 ---------- */
+.reduce *{animation:none !important; transition:none !important;}
+.reduce .sinfo{opacity:1; transform:translate(-50%,0);}
+@media (max-width:720px){ .reduce .sinfo{transform:none;} }
+</style>
+</head>
+<body>
+
+<canvas id="sky" aria-hidden="true"></canvas>
+
+<header class="cover">
+  <p class="kicker">Three Ideas · Three Working Models</p>
+  <h1>反直觉研究所</h1>
+  <div class="rule"></div>
+  <p class="sub">
+    有些知识本身并不难,难的是<b>直觉用错了地方</b>——<br>
+    负数为什么长得像乱码、杀死祖父为什么会毁掉你自己、一套被当成"忍"的哲学为什么反而要求你全力行动。<br>
+    这里把它们各做成一台<b>能上手操作</b>的模型。
+  </p>
+
+  <div class="constellation" id="constellation">
+    <svg class="links" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <line class="lk" data-a="tc" data-b="gp" x1="20" y1="33" x2="77" y2="23"></line>
+      <line class="lk" data-a="gp" data-b="st" x1="77" y1="23" x2="57" y2="74"></line>
+      <line class="lk" data-a="st" data-b="tc" x1="57" y1="74" x2="20" y2="33"></line>
+    </svg>
+
+    <a class="star" href="twos-complement/index.html" data-key="tc" style="--c:#22d3ee">
+      <span class="orb"></span>
+      <span class="sname">补码</span>
+      <span class="sinfo">
+        <b>计算机里的负数</b>
+        <i>为什么 −1 长成 11111111?为什么减法是加法?</i>
+        <em>9 节 · 5 分钟 · 5 个动手模块</em>
+      </span>
+    </a>
+
+    <a class="star" href="grandfather-paradox/index.html" data-key="gp" style="--c:#a78bfa">
+      <span class="orb"></span>
+      <span class="sname">祖父悖论</span>
+      <span class="sinfo">
+        <b>时间的自指矛盾</b>
+        <i>回到过去杀死祖父,你还会存在吗?三种补丁怎么缝。</i>
+        <em>10 节 · 6 分钟 · 5 个交互</em>
+      </span>
+    </a>
+
+    <a class="star" href="stoicism/index.html" data-key="st" style="--c:#d9b26a">
+      <span class="orb"></span>
+      <span class="sname">斯多葛</span>
+      <span class="sinfo">
+        <b>控制二分法</b>
+        <i>哪些事真的在你手里?情绪为什么由判断决定?</i>
+        <em>10 节 · 7 分钟 · 5 个实验</em>
+      </span>
+    </a>
+  </div>
+
+  <a class="scroll-hint" href="#works">向下看三个作品 <span>↓</span></a>
+</header>
+
+<main class="works" id="works">
+  <h2 class="works-title">The Works</h2>
+  <div class="workgrid">
+
+    <article class="work" style="--c:#22d3ee">
+      <div class="work-head"><span class="idx">01</span><span class="wdot"></span></div>
+      <h3>补码游乐场</h3>
+      <p class="tagline">计算机里的负数,为什么 −1 长得像 255?</p>
+      <p class="desc">用一座「数字钟表」把补码讲透:表盘怎么转、位怎么翻转、溢出为什么绕圈、以及 CPU 为什么只需要一个加法器。</p>
+      <ul class="stats">
+        <li><b>9</b>节</li><li><b>5</b>分钟</li><li><b>5</b>个动手模块</li>
+      </ul>
+      <a class="enter" href="twos-complement/index.html">进入</a>
+    </article>
+
+    <article class="work" style="--c:#a78bfa">
+      <div class="work-head"><span class="idx">02</span><span class="wdot"></span></div>
+      <h3>祖父悖论 · 时间线实验室</h3>
+      <p class="tagline">回到过去杀死祖父,你还会存在吗?</p>
+      <p class="desc">亲手把时间线弄坏:把「你」拖回 1945 年、扣动扳机,看因果链一节节熄灭;再用自洽性原则、平行宇宙、宿命闭环三种补丁把它缝回来。</p>
+      <ul class="stats">
+        <li><b>10</b>节</li><li><b>6</b>分钟</li><li><b>5</b>个交互</li>
+      </ul>
+      <a class="enter" href="grandfather-paradox/index.html">进入</a>
+    </article>
+
+    <article class="work" style="--c:#d9b26a">
+      <div class="work-head"><span class="idx">03</span><span class="wdot"></span></div>
+      <h3>斯多葛主义 · 柱廊下的操作手册</h3>
+      <p class="tagline">一套两千年前的「在混乱中保持清醒」操作手册</p>
+      <p class="desc">五台仪器等你动手:把「可控 / 不可控」分类、看判断如何决定情绪、用德性压过天平、做一次消极想象、把视角一路拉到宇宙尺度。</p>
+      <ul class="stats">
+        <li><b>10</b>节</li><li><b>7</b>分钟</li><li><b>5</b>个实验</li>
+      </ul>
+      <a class="enter" href="stoicism/index.html">进入</a>
+    </article>
+
+  </div>
+
+  <footer class="foot">
+    <span>三个站点都是<code>单文件 · 零依赖</code>,下载后双击即可离线运行。</span>
+    <span>共 <code>29</code> 节 · <code>15</code> 个可动手模块 · 无外部请求</span>
+  </footer>
+</main>
+
+<script>
+'use strict';
+/* ================= 星野背景 ================= */
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const canvas = $('#sky');
+const ctx = canvas.getContext('2d');
+
+const reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+if (reduce) document.body.classList.add('reduce');
+
+let W = 1024, H = 768, dpr = 1;
+let stars = [];
+let rafId = null, lastTs = 0;
+const parallax = { x: 0, y: 0, tx: 0, ty: 0 };
+
+const LAYERS = [
+  { n: 110, rMin: .5, rMax: 1.1, depth: 10, speed: 4, aMin: .16, aMax: .48, color: '#9fb4d8' },
+  { n: 55, rMin: 1.0, rMax: 1.9, depth: 22, speed: 9, aMin: .3, aMax: .85, color: '#cfe6ff' }
+];
+
+function resize() {
+  W = Math.max(320, window.innerWidth || 1024);
+  H = Math.max(320, window.innerHeight || 768);
+  dpr = window.devicePixelRatio || 1;
+  canvas.width = Math.round(W * dpr);
+  canvas.height = Math.round(H * dpr);
+  canvas.style.width = W + 'px';
+  canvas.style.height = H + 'px';
+  buildStars();
+  drawSky(0);           // 静态兜底:即使不启动循环也有一片星空
+}
+
+function buildStars() {
+  stars = [];
+  LAYERS.forEach((L, li) => {
+    for (let i = 0; i < L.n; i++) {
+      stars.push({
+        x: Math.random() * W, y: Math.random() * H,
+        r: L.rMin + Math.random() * (L.rMax - L.rMin),
+        a: L.aMin + Math.random() * (L.aMax - L.aMin),
+        ph: Math.random() * Math.PI * 2,
+        vx: (Math.random() - .5) * L.speed, vy: (Math.random() - .5) * L.speed,
+        depth: L.depth, color: L.color
+      });
+    }
+  });
+}
+
+function drawSky(dt) {
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  const now = (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now()) / 1000;
+  for (let i = 0; i < stars.length; i++) {
+    const s = stars[i];
+    if (dt > 0) {
+      s.x += s.vx * dt; s.y += s.vy * dt;
+      if (s.x < -6) s.x = W + 6;
+      if (s.x > W + 6) s.x = -6;
+      if (s.y < -6) s.y = H + 6;
+      if (s.y > H + 6) s.y = -6;
+    }
+    const ox = -parallax.x * s.depth, oy = -parallax.y * s.depth;
+    const tw = (dt > 0) ? (0.72 + 0.28 * Math.sin(now * 1.4 + s.ph)) : 1;
+    ctx.globalAlpha = s.a * tw;
+    ctx.fillStyle = s.color;
+    ctx.beginPath();
+    ctx.arc(s.x + ox, s.y + oy, s.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
+function loop(ts) {
+  const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
+  lastTs = ts;
+  parallax.x += (parallax.tx - parallax.x) * 0.06;
+  parallax.y += (parallax.ty - parallax.y) * 0.06;
+  drawSky(dt);
+  rafId = requestAnimationFrame(loop);
+}
+function startSky() {
+  if (reduce || rafId != null) return;
+  lastTs = 0;
+  rafId = requestAnimationFrame(loop);
+}
+function stopSky() {
+  if (rafId == null) return;
+  if (typeof cancelAnimationFrame === 'function') cancelAnimationFrame(rafId);
+  rafId = null;
+}
+
+window.addEventListener('resize', resize);
+window.addEventListener('mousemove', e => {
+  if (reduce) return;
+  parallax.tx = (e.clientX - W / 2) / W;
+  parallax.ty = (e.clientY - H / 2) / H;
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) stopSky(); else startSky();
+});
+
+/* ================= 星图:悬停/聚焦时点亮连线 ================= */
+(function wireConstellation() {
+  const lines = $$('.lk');
+  const stars_ = $$('.star');
+  stars_.forEach(a => {
+    const key = a.dataset ? a.dataset.key : null;
+    if (!key) return;
+    const on = () => lines.forEach(l => {
+      const hit = l.dataset && (l.dataset.a === key || l.dataset.b === key);
+      l.classList.toggle('on', !!hit);
+    });
+    const off = () => lines.forEach(l => l.classList.remove('on'));
+    a.addEventListener('mouseenter', on);
+    a.addEventListener('mouseleave', off);
+    a.addEventListener('focus', on);
+    a.addEventListener('blur', off);
+  });
+})();
+
+/* ================= 启动 ================= */
+resize();
+startSky();
+
+/* 暴露给调试与自检 */
+window.__ii = {
+  drawSky, resize, startSky, stopSky,
+  getStars: () => stars,
+  getRaf: () => rafId,
+  state: () => ({ w: W, h: H, dpr, reduce, count: stars.length, raf: rafId })
+};
+document.body.dataset.ready = '1';
+</script>
+</body>
+</html>

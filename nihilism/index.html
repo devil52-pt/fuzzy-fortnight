@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="交互式动画讲解虚无主义:分清三层虚无、亲手抽掉信念的地基、祛魅简史、尼采的消极与积极虚无、检验「一切都允许吗」,以及面对虚无的五条路。">
+<title>虚无主义 · 地基抽离实验室</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🕳</text></svg>">
+<style>
+:root{
+  --bg:#0a0c10;
+  --panel:rgba(255,255,255,.035);
+  --line:rgba(255,255,255,.09);
+  --txt:#dfe4ea;
+  --dim:#8b96a5;
+  --dim2:#5c6672;
+  --cold:#9fb8cc;   /* 冷蓝灰:本站主色 */
+  --ash:#6f7a86;    /* 灰烬 */
+  --warn:#c9584f;   /* 暗红:塌陷 */
+  --good:#7fa88f;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+[hidden]{display:none!important;}
+html{scroll-behavior:smooth;}
+body{
+  min-height:100vh; display:flex; flex-direction:column; color:var(--txt); line-height:1.75;
+  font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,sans-serif;
+  background:radial-gradient(1000px 600px at 70% -10%, rgba(70,90,120,.18), transparent 62%), var(--bg);
+}
+#fog{position:fixed; inset:0; z-index:0; display:block;}
+.hero,main,.navbar,.footnote{position:relative; z-index:1;}
+/* ---------- hero ---------- */
+.hero{padding:34px 20px 10px; text-align:center;}
+.hero h1{
+  font-size:clamp(30px,5.6vw,48px); font-weight:800; letter-spacing:.14em; color:#eef2f7;
+  text-shadow:0 0 40px rgba(159,184,204,.28);
+}
+.hero .sub{margin-top:8px; color:var(--dim); font-size:15px; letter-spacing:.04em;}
+.hero .meta{margin-top:14px; display:flex; gap:8px; justify-content:center; flex-wrap:wrap;}
+.tag{font-size:12px; padding:4px 11px; border-radius:999px; border:1px solid var(--line); color:var(--cold); background:rgba(159,184,204,.05); font-family:ui-monospace,Consolas,monospace;}
+.prog{position:relative; height:4px; margin:22px auto 10px; width:min(760px,92%); background:rgba(255,255,255,.08); border-radius:99px; overflow:hidden;}
+#prog-fill{height:100%; width:0; background:linear-gradient(90deg,var(--cold),var(--ash)); transition:width .5s ease;}
+#nav-dots{display:flex; gap:7px; justify-content:center; flex-wrap:wrap; margin:8px auto 4px; max-width:780px;}
+.dot{width:29px; height:29px; border-radius:6px; border:1px solid var(--line); background:rgba(12,14,18,.85); color:var(--dim2);
+  font:600 12.5px ui-monospace,Consolas,monospace; cursor:pointer; transition:.2s;}
+.dot:hover{transform:translateY(-2px); color:var(--cold);}
+.dot.on{background:var(--cold); color:#0a0c10; border-color:var(--cold);}
+.dot.done{background:rgba(159,184,204,.14); border-color:rgba(159,184,204,.4); color:var(--cold);}
+/* ---------- layout ---------- */
+main{flex:1; width:min(940px,94%); margin:0 auto; padding:10px 0 30px;}
+.chapter{display:none;}
+.chapter.active{display:block; animation:fadeUp .45s ease;}
+@keyframes fadeUp{from{opacity:0; transform:translateY(14px);} to{opacity:1; transform:none;}}
+.ch-head{display:flex; align-items:baseline; gap:12px; margin:28px 0 14px;}
+.ch-num{font:700 19px ui-monospace,Consolas,monospace; color:var(--cold);}
+.ch-head h2{font-size:clamp(20px,3.4vw,26px); letter-spacing:.03em;}
+.card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:20px 22px; margin-bottom:16px;}
+.card p{margin:8px 0;}
+.lead{font-size:17px;}
+b,strong{color:#fff;}
+.hl{color:var(--cold);} .hl-w{color:var(--warn);}
+.dim{color:var(--dim);} .dim2{color:var(--dim2); font-size:13px; margin-top:8px;}
+.quote{border-left:2px solid var(--cold); padding:6px 0 6px 16px; margin:14px 0; font-size:16px; color:#e8edf3;}
+.quote cite{display:block; margin-top:6px; font-size:12.5px; color:var(--dim2); font-style:normal;}
+.insight{border-left:2px solid var(--cold); background:rgba(159,184,204,.06); padding:12px 16px; border-radius:0 10px 10px 0; margin:14px 0 0; font-size:15px;}
+.insight.warn{border-color:var(--warn); background:rgba(201,88,79,.07);}
+.insight.good{border-color:var(--good); background:rgba(127,168,143,.07);}
+/* ---------- controls ---------- */
+.btn{border:1px solid var(--line); background:rgba(14,17,22,.85); color:var(--txt); padding:9px 17px;
+  border-radius:9px; font-size:14px; cursor:pointer; transition:.18s; font-family:inherit;}
+.btn:hover:not(:disabled){border-color:var(--cold); color:var(--cold);}
+.btn:disabled{opacity:.35; cursor:not-allowed;}
+.btn.primary{background:linear-gradient(90deg,#5d7288,#8ea6bb); border:none; color:#0a0c10; font-weight:700;}
+.btn.primary:hover:not(:disabled){filter:brightness(1.12); color:#0a0c10;}
+.chip{border:1px solid var(--line); background:rgba(14,17,22,.8); color:var(--dim); padding:6px 13px;
+  border-radius:999px; font-size:13px; cursor:pointer; transition:.15s; font-family:inherit;}
+.chip:hover{border-color:var(--cold); color:var(--cold);}
+.chip.on{background:var(--cold); color:#0a0c10; border-color:var(--cold); font-weight:700;}
+.controls{display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:14px;}
+.status{font:600 14px "PingFang SC","Microsoft YaHei",sans-serif; color:var(--dim); margin-top:12px; min-height:22px;}
+.status.ok{color:var(--good);} .status.bad{color:var(--warn);} .status.cold{color:var(--cold);}
+.pill{display:inline-block; font:600 13px ui-monospace,Consolas,monospace; padding:6px 12px; border-radius:8px;
+  border:1px solid var(--line); background:rgba(14,17,22,.8); color:var(--dim);}
+.pill b{color:var(--cold);}
+/* ---------- ch1 三层 ---------- */
+.layers{display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:14px;}
+.layer{border:1px solid var(--line); border-radius:12px; padding:16px; background:rgba(14,17,22,.6); cursor:pointer; transition:.25s;}
+.layer:hover{border-color:var(--cold); transform:translateY(-2px);}
+.layer h3{font-size:16px; letter-spacing:.03em;}
+.layer .en{font:600 11.5px ui-monospace,Consolas,monospace; color:var(--dim2); margin-top:3px;}
+.layer .body{font-size:13.5px; color:var(--dim); margin-top:10px; max-height:0; overflow:hidden; opacity:0; transition:max-height .35s ease, opacity .3s ease;}
+.layer.open .body{max-height:520px; opacity:1;}
+.layer .body p{margin:6px 0;}
+.layer .mis{color:var(--warn); font-size:13px;}
+/* ---------- ch2 塔 ---------- */
+.towerwrap{border:1px solid var(--line); border-radius:14px; padding:18px; background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.005));}
+.tower{display:flex; flex-direction:column; justify-content:flex-end; gap:6px; min-height:300px;}
+.floor{
+  border:1px solid rgba(255,255,255,.13); border-radius:8px; padding:11px 14px; font-size:14px;
+  background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.02));
+  transition:transform .6s cubic-bezier(.3,.8,.4,1), opacity .6s ease, filter .6s ease, border-color .4s;
+  position:relative;
+}
+.floor .need{float:right; font:600 11px ui-monospace,Consolas,monospace; color:var(--dim2);}
+.floor.free{border-color:rgba(127,168,143,.5);}
+.floor.free .need{color:var(--good);}
+.floor.shake{animation:shk .5s ease;}
+@keyframes shk{0%,100%{transform:translateX(0);}25%{transform:translateX(-6px);}50%{transform:translateX(5px);}75%{transform:translateX(-3px);}}
+.floor.collapsed{
+  opacity:.22; filter:grayscale(1) blur(.4px); border-color:rgba(201,88,79,.35);
+  transform:translateY(26px) rotate(-1.4deg) scale(.97);
+}
+.pillars{display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:10px; margin-top:24px;}
+.pillar{
+  border:1px solid var(--line); border-radius:10px; padding:12px 10px; text-align:center; font-size:13.5px;
+  background:rgba(20,26,34,.8); cursor:pointer; transition:.25s; color:var(--txt); font-family:inherit;
+}
+.pillar:hover:not(.gone){border-color:var(--warn); color:var(--warn);}
+.pillar.gone{background:rgba(201,88,79,.08); border-color:rgba(201,88,79,.4); color:var(--dim2); text-decoration:line-through;}
+/* ---------- ch3 时间线 ---------- */
+.tl{position:relative; padding-left:26px; margin-top:8px;}
+.tl::before{content:''; position:absolute; left:8px; top:6px; bottom:6px; width:1px; background:rgba(255,255,255,.12);}
+.tl-item{position:relative; padding:12px 0 12px 4px; opacity:.3; transition:opacity .6s ease;}
+.tl-item.on{opacity:1;}
+.tl-item::before{content:''; position:absolute; left:-22px; top:20px; width:9px; height:9px; border-radius:50%;
+  background:var(--dim2); transition:background .5s, box-shadow .5s;}
+.tl-item.on::before{background:var(--cold); box-shadow:0 0 12px var(--cold);}
+.tl-item .yr{font:700 12.5px ui-monospace,Consolas,monospace; color:var(--cold);}
+.tl-item h4{font-size:15px; margin:3px 0 4px;}
+.tl-item p{font-size:13.5px; color:var(--dim);}
+.tl-item .tele{font-size:12.5px; color:var(--dim2); margin-top:5px; font-family:ui-monospace,Consolas,monospace;}
+/* ---------- ch4 两种虚无 ---------- */
+.two{display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px;}
+.mode{border:1px solid var(--line); border-radius:12px; padding:16px; background:rgba(14,17,22,.6); transition:.3s;}
+.mode.neg{border-left:3px solid var(--warn);}
+.mode.pos{border-left:3px solid var(--good);}
+.mode h4{font-size:15px; margin-bottom:6px;}
+.mode p{font-size:13.5px; color:var(--dim);}
+.mode .tagline2{font:600 12px ui-monospace,Consolas,monospace; color:var(--dim2); margin-top:8px;}
+/* ---------- ch5 检验 ---------- */
+.step{border:1px solid var(--line); border-radius:12px; padding:14px 16px; margin-bottom:10px; background:rgba(14,17,22,.6);}
+.step .txt{font-size:14.5px;}
+.step .who{font:600 11.5px ui-monospace,Consolas,monospace; color:var(--dim2); margin-bottom:5px;}
+.step .verdict{margin-top:10px; font-size:13.5px; display:none;}
+.step.done .verdict{display:block;}
+.step.right{border-color:rgba(127,168,143,.45);}
+.step.wrong{border-color:rgba(201,88,79,.45);}
+/* ---------- ch6 岔路 ---------- */
+.roads{display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px;}
+.road{border:1px solid var(--line); border-radius:12px; padding:15px 14px; background:rgba(14,17,22,.6);
+  cursor:pointer; transition:.25s; text-align:left; color:var(--txt); font-family:inherit;}
+.road:hover{border-color:var(--cold); transform:translateY(-3px);}
+.road.on{border-color:var(--cold); background:rgba(159,184,204,.1);}
+.road h4{font-size:15px;}
+.road .en{font:600 11px ui-monospace,Consolas,monospace; color:var(--dim2); margin-top:2px;}
+.road p{font-size:13px; color:var(--dim); margin-top:8px;}
+.outcome{margin-top:16px; border:1px solid rgba(159,184,204,.35); background:rgba(159,184,204,.06);
+  border-radius:12px; padding:16px; animation:fadeUp .4s ease;}
+.outcome h4{font-size:15px; color:var(--cold); margin-bottom:6px;}
+.outcome p{font-size:14px;}
+/* ---------- quiz ---------- */
+.quiz-q h3{font-size:18px; margin:4px 0 14px;}
+.qno{font:700 13px ui-monospace,Consolas,monospace; color:var(--cold);}
+.quiz-opts{display:flex; flex-direction:column; gap:10px;}
+.opt{text-align:left; padding:12px 16px; border-radius:10px; border:1px solid var(--line);
+  background:rgba(14,17,22,.7); color:var(--txt); font-size:15px; cursor:pointer; transition:.15s; font-family:inherit;}
+.opt:hover{border-color:var(--cold); transform:translateX(4px);}
+.opt.correct{border-color:var(--good); background:rgba(127,168,143,.12); color:var(--good);}
+.opt.wrong{border-color:var(--warn); background:rgba(201,88,79,.1); color:var(--warn);}
+.opt[data-locked]{cursor:default; opacity:.85;}
+.quiz-fb{margin-top:14px; min-height:20px;}
+.fb{padding:12px 16px; border-radius:10px; font-weight:600; animation:fadeUp .35s ease;}
+.fb.good{background:rgba(127,168,143,.12); border:1px solid rgba(127,168,143,.4); color:var(--good);}
+.fb.bad{background:rgba(201,88,79,.1); border:1px solid rgba(201,88,79,.4); color:var(--warn);}
+.fb p{font-weight:400; font-size:14px; margin-top:6px; color:var(--txt);}
+.quiz-done{text-align:center; padding:24px 10px;}
+.quiz-done .big{font-size:50px;}
+.quiz-done h3{font-size:22px; margin:10px 0;}
+#quiz-next{margin-top:14px;}
+/* ---------- summary ---------- */
+.sumgrid{display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px;}
+.sumcard{background:rgba(14,17,22,.62); border:1px solid var(--line); border-left:3px solid var(--cold); border-radius:12px; padding:14px 16px;}
+.sumcard h4{margin-bottom:6px; font-size:15px;}
+.sumcard p{font-size:13.5px; color:var(--dim);}
+.sumcard:nth-child(2){border-left-color:var(--warn);}
+.sumcard:nth-child(3){border-left-color:var(--good);}
+.sumcard:nth-child(4){border-left-color:var(--ash);}
+/* ---------- footer ---------- */
+.navbar{position:sticky; bottom:0; display:flex; align-items:center; justify-content:center; gap:16px;
+  padding:12px 16px; background:rgba(10,12,16,.9); backdrop-filter:blur(10px); border-top:1px solid var(--line); z-index:10;}
+#prog-text{font:600 12px ui-monospace,Consolas,monospace; color:var(--dim2); min-width:52px; text-align:center;}
+.footnote{display:block; text-align:center; color:var(--dim2); font-size:12px; padding:10px;}
+</style>
+</head>
+<body>
+
+<canvas id="fog" aria-hidden="true"></canvas>
+
+<header class="hero">
+  <h1>虚无主义</h1>
+  <p class="sub">当最高价值失去价值 —— 它不是一个情绪,而是一个主张</p>
+  <div class="meta">
+    <span class="tag">意义问题 · 第 1 站</span>
+    <span class="tag">约 7 分钟</span>
+    <span class="tag">3 个动手实验</span>
+  </div>
+  <div class="prog"><div id="prog-fill"></div></div>
+  <nav id="nav-dots" aria-label="章节导航"></nav>
+</header>
+
+<main>
+
+  <!-- ============ 00 引子 ============ -->
+  <section class="chapter" id="ch0">
+    <div class="ch-head"><span class="ch-num">00</span><h2>引子:它被当成了"抑郁"的同义词</h2></div>
+    <div class="card">
+      <p class="lead">今天说一个人"虚无",多半是在说他<b>丧、麻木、什么都无所谓</b>。这几乎是最不准确的一种理解。</p>
+      <p>虚无主义首先是一个<b class="hl">关于意义与价值是否存在的主张</b>——它有论证、有历史、有内部派别,而不是一种心情。</p>
+      <p>更重要的是:20 世纪最有影响力的几种哲学,<b>都是从它出发的</b>。它不是终点,是一个岔路口。</p>
+      <div class="insight">这一站我们做三件事:先<b>分清它到底在说什么</b>(它在三个层面上分别主张什么)、亲手<b>把信念的地基抽掉</b>(看塌的是哪些、留下的是什么)、最后站到<b>五条岔路</b>前,看清各自的代价。</div>
+    </div>
+  </section>
+
+  <!-- ============ 01 三层 ============ -->
+  <section class="chapter" id="ch1">
+    <div class="ch-head"><span class="ch-num">01</span><h2>先分清:它其实有三层</h2></div>
+    <div class="card">
+      <p>"虚无主义"被当成一个词用,但哲学上至少有三层互不相同的含义。<b>点击每张卡展开</b>,并注意:这三层之间<b>彼此独立</b>——你完全可以接受其中一层而拒绝另外两层。</p>
+      <div class="layers" id="nm-layers"></div>
+      <div class="insight" style="margin-top:16px">把它们混成一句"什么都不存在",是绝大多数误会的起点。<b>下面每一层都可以被单独检验。</b></div>
+    </div>
+  </section>
+
+  <!-- ============ 02 地基抽离(核心) ============ -->
+  <section class="chapter" id="ch2">
+    <div class="ch-head"><span class="ch-num">02</span><h2>实验一:抽掉地基,看什么会塌</h2></div>
+    <div class="card">
+      <p>你有很多信念,但它们不是各自独立站着的——它们<b>架在几根地基上</b>。下面四根地基,就是近代以前多数人共同依赖的东西。</p>
+      <p><b>操作:</b>点击底部的<b>地基支柱</b>把它抽掉,观察上面哪些楼层跟着塌陷。</p>
+      <div class="towerwrap">
+        <div class="tower" id="nm-tower"></div>
+        <div class="pillars" id="nm-pillars"></div>
+      </div>
+      <p class="status" id="nm-status">四根地基都还在。抽掉一根试试。</p>
+      <div class="controls">
+        <button class="btn" id="nm-reset">↻ 重建地基</button>
+        <span class="pill">剩余信念 <b id="nm-left">7</b> / 7</span>
+      </div>
+      <div class="insight" id="nm-done" hidden>
+        <b>全部抽完之后,只有一条还站着:「我关心朋友」。</b><br>
+        它不依赖神意、不依赖客观道德律、不依赖理性体系、也不依赖社会共识——它是<b>你自己站着的</b>。<br>
+        <span class="dim">这才是虚无主义真正暴露的东西:不是"一切都塌了",而是<b>你终于看清,哪些信念是借来的、哪些是你自己的</b>。</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 03 祛魅 ============ -->
+  <section class="chapter" id="ch3">
+    <div class="ch-head"><span class="ch-num">03</span><h2>这些地基是怎么被抽走的</h2></div>
+    <div class="card">
+      <p>上面那四根地基不是被人恶意拆掉的,而是<b>一步步被知识本身抽走的</b>。这一段历史有个名字:<b>祛魅</b>(disenchantment)。</p>
+      <div class="tl" id="nm-tl"></div>
+      <div class="controls"><button class="btn" id="nm-tl-replay">↻ 重播</button></div>
+      <div class="insight">注意最后一步的关键:物理学说"我们不再问<b>为了什么</b>,只问<b>如何发生</b>"。当"目的"从对世界的描述里被拿掉之后,<b>人的意义就失去了宇宙层面的依托</b>——这正是虚无主义登场的地方。</div>
+    </div>
+  </section>
+
+  <!-- ============ 04 尼采 ============ -->
+  <section class="chapter" id="ch4">
+    <div class="ch-head"><span class="ch-num">04</span><h2>尼采的诊断:上帝死了,而我们还没意识到</h2></div>
+    <div class="card">
+      <div class="quote">上帝死了!上帝真的死了!是我们杀死了他。……这件事的阴影还要笼罩我们多久?<cite>—— 尼采《快乐的科学》第 125 节(1882),疯人之喻</cite></div>
+      <p>这句话常常被读成一句无神论的宣言、甚至一句庆贺。但在原文里,那个喊出这句话的人冲进市集,<b>没有人愿意听</b>——尼采要说的是:</p>
+      <div class="insight warn"><b>支撑我们整套价值的那根最高地基已经塌了,而大多数人还没有意识到后果。</b>这就是尼采给虚无主义下的定义:<b>最高价值自行贬黜</b>(die Entwertung der höchsten Werte)。</div>
+      <p style="margin-top:16px">面对这场坍塌,尼采区分了两种完全相反的反应——点下面的按钮,看同一处境如何被读成两个方向:</p>
+      <div class="controls" id="nm-modes">
+        <button class="chip on" data-mode="neg">消极虚无主义</button>
+        <button class="chip" data-mode="pos">积极虚无主义</button>
+      </div>
+      <div class="two" style="margin-top:14px">
+        <div class="mode neg" id="nm-mode-card">
+          <h4 id="nm-mode-title">消极虚无主义</h4>
+          <p id="nm-mode-text">地基空了,于是沉下去:麻醉、随波逐流、"反正都没意义"。</p>
+          <div class="tagline2" id="nm-mode-tag">衰败者的虚无:用"没意义"为放弃作证</div>
+        </div>
+      </div>
+      <p class="dim2">尼采并不认为虚无主义是终点:他把它分成"需要被克服的"和"可以被使用的"。<b>积极虚无主义</b>是把旧价值清扫干净,为创造新价值腾出地方——所以他把这一步叫做「重估一切价值」。</p>
+    </div>
+  </section>
+
+  <!-- ============ 05 一切都允许吗 ============ -->
+  <section class="chapter" id="ch5">
+    <div class="ch-head"><span class="ch-num">05</span><h2>检验:「如果上帝不存在,是否一切都允许?」</h2></div>
+    <div class="card">
+      <p>这是虚无主义最著名的"后果论"。在《卡拉马佐夫兄弟》里,斯麦尔佳科夫把伊凡的推论付诸了行动。这个推论一共有三步——<b>请判断每一步是否真的成立</b>。</p>
+      <div id="nm-steps"></div>
+      <div class="insight good" id="nm-step-done" hidden>
+        <b>结论:虚无主义并不蕴含"道德败坏"。</b><br>
+        它的真正主张只是——道德的<b>来源</b>不在天上。至于接下来靠什么维持道德(同情?契约?共同体?自尊?),那是一个<b>独立的问题</b>,而不是虚无主义的自动结论。<br>
+        <span class="dim">把"没有客观依据"偷换成"没有效力",是这一步最常见的滑坡。</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 06 五条岔路 ============ -->
+  <section class="chapter" id="ch6">
+    <div class="ch-head"><span class="ch-num">06</span><h2>站到岔路口:五条路</h2></div>
+    <div class="card">
+      <p>如果那些地基确实塌了,接下来怎么办?历史上有五种典型的回答。<b>点选一条,看它的代价。</b></p>
+      <div class="roads" id="nm-roads"></div>
+      <div id="nm-outcome"></div>
+      <div class="insight" style="margin-top:16px">本站是「意义问题」的第一站。接下来的两站,会把其中两条路各自展开——<b>存在主义</b>(意义由选择创造)与<b>荒诞主义</b>(承认荒诞,反抗地活)。</div>
+    </div>
+  </section>
+
+  <!-- ============ 07 小测验 ============ -->
+  <section class="chapter" id="ch7">
+    <div class="ch-head"><span class="ch-num">07</span><h2>小测验:五个问题</h2></div>
+    <div class="card" id="quiz-card"></div>
+  </section>
+
+  <!-- ============ 08 总结 ============ -->
+  <section class="chapter" id="ch8">
+    <div class="ch-head"><span class="ch-num">08</span><h2>总结:它是一张诊断书,不是判决书</h2></div>
+    <div class="card">
+      <div class="sumgrid">
+        <div class="sumcard"><h4>① 它有三层</h4><p>道德虚无(没有客观道德)、认识论虚无(没有可把握的真理)、存在虚无(没有内在意义)。三层彼此独立,别混成一句"什么都不存在"。</p></div>
+        <div class="sumcard"><h4>② 塌的是借来的地基</h4><p>神意、客观道德律、理性体系、社会共识——抽掉之后你才看清哪些信念是自己的。实验里唯一独自站着的是"我关心朋友"。</p></div>
+        <div class="sumcard"><h4>③ 它来自祛魅</h4><p>目的因被逐出物理学之后,人的意义失去了宇宙层面的依托。尼采称之为"最高价值自行贬黜"。</p></div>
+        <div class="sumcard"><h4>④ 它不蕴含道德崩坏</h4><p>"没有客观依据"不能推出"没有效力"。这是滑坡,不是推论。</p></div>
+      </div>
+      <div class="insight" style="margin-top:18px">
+        <b>一句话总结:</b>虚无主义指出的是<b>一个事实层面的空缺</b>——宇宙没有替你准备现成的意义。<br>
+        它把"意义从哪来"这个问题<b>交还给了你</b>:这正是下一站(存在主义)要接着讲的地方。🕳
+      </div>
+      <p class="dim2">延伸阅读:尼采《快乐的科学》§125 / 《权力意志》中的虚无主义笔记;陀思妥耶夫斯基《卡拉马佐夫兄弟》;加缪《西西弗斯神话》(下一站);关于"生命价值"的当代论证可看贝纳塔的《胜过从未存在》(那属于悲观主义站)。</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="navbar">
+  <button class="btn" id="prev-btn">← 上一节</button>
+  <span id="prog-text">1 / 9</span>
+  <button class="btn primary" id="next-btn">下一节 →</button>
+</footer>
+<footer class="footnote">虚无主义 · 地基抽离实验室 · 反直觉研究所「意义问题」第 1 站 · 纯 HTML/CSS/JS,零依赖</footer>
+
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+/* ================= 背景:上升消散的粒子 ================= */
+(function fog() {
+  const canvas = $('#fog');
+  if (!canvas || !canvas.getContext) return;
+  const ctx = canvas.getContext('2d');
+  const reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  let W = 1024, H = 768, dpr = 1, parts = [], raf = null, last = 0;
+
+  function build() {
+    parts = [];
+    const n = Math.round(clamp(W * H / 26000, 26, 70));
+    for (let i = 0; i < n; i++) {
+      parts.push({
+        x: Math.random() * W, y: Math.random() * H,
+        r: .6 + Math.random() * 1.6, vy: -(4 + Math.random() * 12),
+        vx: (Math.random() - .5) * 5, a: .06 + Math.random() * .22, ph: Math.random() * 6.28
+      });
+    }
+  }
+  function resize() {
+    W = Math.max(320, window.innerWidth || 1024);
+    H = Math.max(320, window.innerHeight || 768);
+    dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+    build(); draw(0);
+  }
+  function draw(dt) {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    const now = (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now()) / 1000;
+    for (const p of parts) {
+      if (dt > 0) {
+        p.y += p.vy * dt; p.x += p.vx * dt;
+        if (p.y < -8) { p.y = H + 8; p.x = Math.random() * W; }
+      }
+      const tw = dt > 0 ? (.6 + .4 * Math.sin(now * .9 + p.ph)) : 1;
+      ctx.globalAlpha = p.a * tw;
+      ctx.fillStyle = '#9fb8cc';
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+  function loop(ts) {
+    const dt = last ? Math.min(.05, (ts - last) / 1000) : .016;
+    last = ts; draw(dt); raf = requestAnimationFrame(loop);
+  }
+  function start() { if (!reduce && raf == null) { last = 0; raf = requestAnimationFrame(loop); } }
+  function stop() { if (raf != null) { if (typeof cancelAnimationFrame === 'function') cancelAnimationFrame(raf); raf = null; } }
+  window.addEventListener('resize', resize);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); else start(); });
+  resize(); start();
+  window.__nmFog = { draw, resize, start, stop, count: () => parts.length, raf: () => raf };
+})();
+
+/* ================= 第 01 章:三层虚无主义 ================= */
+const LAYERS = [
+  {
+    title: '道德虚无主义', en: 'Moral Nihilism',
+    body: [
+      '主张:不存在<b>客观</b>的道德真理——道德判断只是偏好、约定或情绪的表达,不是对事实的描述。',
+      '例子:说"折磨婴儿是错的",在道德虚无主义者看来,这句话的真实内容近似于"我强烈反对折磨婴儿"——它表达态度,而不是陈述一个独立于人的事实。',
+      '关键:它<b>不等于</b>主张"可以为所欲为"。一个道德虚无主义者完全可能极其善良,只是他不认为自己的善良有"宇宙层面的依据"。'
+    ],
+    mis: '常见误用:把"道德非客观"直接读成"道德无所谓"——这是两句话。'
+  },
+  {
+    title: '认识论虚无主义', en: 'Epistemic Nihilism',
+    body: [
+      '主张:不存在能被我们把握的真理或知识——任何"知道"都站不住。',
+      '例子:极端怀疑论:感官会骗人、推理会出错、记忆会篡改,所以没有任何信念可以被证成。',
+      '关键:这一层往往<b>自我拆台</b>——如果"没有真理"本身被当作真理,它就否定了自己。所以严肃的立场通常是更弱的怀疑论,而不是彻底的虚无。'
+    ],
+    mis: '常见误用:把"我不确定"当成"没有真理"。'
+  },
+  {
+    title: '存在虚无主义', en: 'Existential Nihilism',
+    body: [
+      '主张:宇宙与生命<b>没有内在的意义或目的</b>——意义不是世界自带的属性。',
+      '例子:宇宙没有"为了什么"而运转;人类出现是演化过程的偶然结果,而不是某个计划的实现。',
+      '关键:这是<b>本站、以及存在主义/荒诞主义</b>真正处理的那一层。注意它的措辞是"没有<b>内在</b>意义"——它并没有直接说"你不能拥有意义"。'
+    ],
+    mis: '常见误用:把"没有内在意义"听成"活着没意思"——前者是本体论主张,后者是情绪状态。'
+  }
+];
+(function buildLayers() {
+  const box = $('#nm-layers');
+  LAYERS.forEach((L, i) => {
+    const d = document.createElement('div');
+    d.className = 'layer';
+    d.dataset.idx = String(i);
+    let html = '<h3>' + L.title + '</h3><div class="en">' + L.en + '</div><div class="body">';
+    L.body.forEach(p => { html += '<p>' + p + '</p>'; });
+    html += '<p class="mis">' + L.mis + '</p></div>';
+    d.innerHTML = html;
+    d.tabIndex = 0;
+    if (d.setAttribute) d.setAttribute('role', 'button');
+    const toggle = () => d.classList.toggle('open');
+    d.onclick = toggle;
+    d.addEventListener('keydown', ev => {
+      if (ev.key === 'Enter' || ev.key === ' ') {
+        if (ev.preventDefault) ev.preventDefault();
+        toggle();
+      }
+    });
+    box.appendChild(d);
+  });
+})();
+
+/* ================= 第 02 章:地基抽离 ================= */
+const PILLARS = [
+  { id: 'god', label: '宇宙有目的(神意)', short: '神意' },
+  { id: 'moral', label: '存在客观道德律', short: '道德律' },
+  { id: 'reason', label: '理性可抵达真理', short: '理性' },
+  { id: 'social', label: '社会共识稳定可靠', short: '共识' }
+];
+const FLOORS = [
+  { id: 'f7', label: '我关心朋友', needs: [] },
+  { id: 'f6', label: '我能断定对错', needs: ['moral', 'reason'] },
+  { id: 'f5', label: '我的生命有使命', needs: ['god'] },
+  { id: 'f4', label: '我的痛苦有意义', needs: ['god'] },
+  { id: 'f3', label: '善有善报', needs: ['god', 'moral'] },
+  { id: 'f2', label: '历史有方向', needs: ['god', 'reason'] },
+  { id: 'f1', label: '我应该追求成功', needs: ['social'] }
+];
+const nm = { pulled: new Set() };
+const nmStatus = $('#nm-status');
+const nmLeft = $('#nm-left');
+
+function nmLabelOf(needs) {
+  if (!needs.length) return '自己站着';
+  return PILLARS.filter(p => needs.indexOf(p.id) >= 0).map(p => p.short).join(' / ');
+}
+function nmCollapsed(floor) {
+  if (!floor.needs.length) return false;
+  return floor.needs.every(id => nm.pulled.has(id));
+}
+function nmBuild() {
+  const tower = $('#nm-tower');
+  tower.innerHTML = '';
+  FLOORS.forEach(f => {
+    const d = document.createElement('div');
+    d.className = 'floor' + (f.needs.length ? '' : ' free');
+    d.dataset.id = f.id;
+    d.innerHTML = '<span class="need">' + nmLabelOf(f.needs) + '</span>' + f.label;
+    tower.appendChild(d);
+  });
+  const ps = $('#nm-pillars');
+  ps.innerHTML = '';
+  PILLARS.forEach(p => {
+    const b = document.createElement('button');
+    b.className = 'pillar';
+    b.dataset.id = p.id;
+    b.textContent = p.label;
+    b.onclick = () => nmPull(p.id);
+    ps.appendChild(b);
+  });
+  nm.pulled.clear();
+  $('#nm-done').hidden = true;
+  nmStatus.className = 'status';
+  nmStatus.textContent = '四根地基都还在。抽掉一根试试。';
+  nmUpdate();
+}
+function nmUpdate() {
+  let left = 0;
+  FLOORS.forEach(f => {
+    const el = $$('#nm-tower .floor').find(e => e.dataset.id === f.id);
+    if (!el) return;
+    const collapsed = nmCollapsed(f);
+    if (!collapsed) left++;
+    if (collapsed && !el.classList.contains('collapsed')) {
+      el.classList.add('shake');
+      setTimeout(() => el.classList.remove('shake'), 520);
+    }
+    el.classList.toggle('collapsed', collapsed);
+  });
+  nmLeft.textContent = String(left);
+  return left;
+}
+function nmPull(id) {
+  const p = PILLARS.find(x => x.id === id);
+  if (!p || nm.pulled.has(id)) return;
+  const before = FLOORS.filter(f => !nmCollapsed(f)).length;
+  nm.pulled.add(id);
+  const btn = $$('#nm-pillars .pillar').find(b => b.dataset.id === id);
+  if (btn) btn.classList.add('gone');
+  const left = nmUpdate();
+  const fell = before - left;
+  if (left === 1 && nm.pulled.size === PILLARS.length) {
+    nmStatus.className = 'status cold';
+    nmStatus.textContent = '全部地基抽完:只剩下「' + FLOORS.find(f => !f.needs.length).label + '」还站着。';
+    $('#nm-done').hidden = false;
+  } else if (fell > 0) {
+    nmStatus.className = 'status bad';
+    nmStatus.textContent = '抽掉了「' + p.label + '」—— ' + fell + ' 层靠它撑着的信念跟着塌了。剩余信念 ' + left + ' 个。';
+  } else {
+    nmStatus.className = 'status';
+    nmStatus.textContent = '抽掉了「' + p.label + '」—— 暂时没有楼层立刻塌,它们还靠着别的地基。剩余信念 ' + left + ' 个。';
+  }
+}
+$('#nm-reset').onclick = () => {
+  $$('#nm-pillars .pillar').forEach(b => b.classList.remove('gone'));
+  nmBuild();
+};
+
+/* ================= 第 03 章:祛魅时间线 ================= */
+const TIMELINE = [
+  { yr: '约前 350', who: '亚里士多德', text: '万物有目的因:石头下落,是因为它"想"回到自己的自然位置;种子长成树,是因为它朝向自己的形式。', tele: '目的:有(内在于自然)' },
+  { yr: '约 1250', who: '中世纪神学', text: '宇宙是一个计划:每一物的位置与用途,都由造物主的安排给出。人的意义写在计划书里。', tele: '目的:有(来自造物主)' },
+  { yr: '1600s', who: '伽利略 · 牛顿', text: '新物理学只问"如何发生",不再问"为了什么"。运动由定律描述,不需要目的。', tele: '目的:被移出物理学' },
+  { yr: '1859', who: '达尔文', text: '物种不需要设计者:盲目的变异加上选择,足以产生看似精巧的结构。', tele: '目的:连生物也不需要了' },
+  { yr: '1882', who: '尼采', text: '"上帝死了"——最高价值自行贬黜。地基已经没了,但大多数人还在按旧图纸盖楼。', tele: '目的:无处安放' }
+];
+const nmTl = { shown: 0, timer: null };
+(function buildTl() {
+  const box = $('#nm-tl');
+  TIMELINE.forEach((t, i) => {
+    const d = document.createElement('div');
+    d.className = 'tl-item';
+    d.dataset.idx = String(i);
+    d.innerHTML = '<div class="yr">' + t.yr + '</div><h4>' + t.who + '</h4><p>' + t.text + '</p><div class="tele">' + t.tele + '</div>';
+    box.appendChild(d);
+  });
+})();
+function nmTlPlay() {
+  nmTl.shown = 0;
+  $$('#nm-tl .tl-item').forEach(e => e.classList.remove('on'));
+  if (nmTl.timer) clearInterval(nmTl.timer);
+  nmTl.timer = setInterval(() => {
+    const items = $$('#nm-tl .tl-item');
+    if (nmTl.shown >= items.length) { clearInterval(nmTl.timer); nmTl.timer = null; return; }
+    items[nmTl.shown].classList.add('on');
+    nmTl.shown++;
+  }, 780);
+}
+$('#nm-tl-replay').onclick = nmTlPlay;
+/* 注意:不在加载时播放 —— 那时第 3 章还隐藏着,动画会在后台跑完,用户翻过去只能看到静态结果。
+   改由 go() 在进入第 3 章时触发(见下方),「重播」按钮随时可再次播放。 */
+
+/* ================= 第 04 章:消极 / 积极 ================= */
+const MODES = {
+  neg: {
+    title: '消极虚无主义',
+    text: '地基空了,于是沉下去:麻醉、随波逐流、"反正都没意义"。用"没意义"给放弃作证。',
+    tag: '衰败者的虚无:意义缺席 → 行动停摆',
+    cls: 'neg'
+  },
+  pos: {
+    title: '积极虚无主义',
+    text: '地基空了,于是承认它空,然后开始建:旧价值被清扫干净,正好腾出地方创造新价值。',
+    tag: '创造者的虚无:意义缺席 → 责任落到我身上',
+    cls: 'pos'
+  }
+};
+function nmModeRender(key) {
+  const m = MODES[key];
+  if (!m) return;
+  $$('#nm-modes .chip').forEach(x => x.classList.toggle('on', x.dataset.mode === key));
+  const card = $('#nm-mode-card');
+  card.className = 'mode ' + m.cls;
+  $('#nm-mode-title').textContent = m.title;
+  $('#nm-mode-text').textContent = m.text;
+  $('#nm-mode-tag').textContent = m.tag;
+}
+$$('#nm-modes .chip').forEach(c => {
+  c.onclick = () => nmModeRender(c.dataset.mode);
+});
+nmModeRender('neg');   // 初始状态也由 JS 数据渲染,避免与 HTML 静态文案不一致
+
+/* ================= 第 05 章:三步检验 ================= */
+const STEPS = [
+  {
+    who: '前提(先接受它)', text: '如果上帝不存在,那么不存在客观道德律。',
+    valid: true,
+    why: '这一步本身是<b>可接受的假设</b>——很多人正是这样论证的(道德的来源若是神,神缺席则来源缺席)。注意它只是个前提,还没有推出任何关于"该怎么做"的结论。'
+  },
+  {
+    who: '第二步', text: '如果不存在客观道德律,那么道德就没有效力。',
+    valid: false,
+    why: '<b>这一步不成立。</b>从"道德的来源不在天上"推不出"道德失去效力"。你完全可以因为<b>同情、契约、共同体、自尊或后果</b>而遵守道德——只是这些理由是人间的,不是宇宙的。这是<b>从"非客观"偷换到"无效"</b>。'
+  },
+  {
+    who: '第三步', text: '因此,一切都允许。',
+    valid: false,
+    why: '<b>这一步也不成立。</b>即便前两步都成立,它也只是说"没有宇宙层面的禁令",而<b>不能推出"任何行为都无可指摘"</b>。这是典型的滑坡:把"缺少某种依据"放大成"缺少一切约束"。'
+  }
+];
+let nmStepsDone = 0;
+(function buildSteps() {
+  const box = $('#nm-steps');
+  STEPS.forEach((s, i) => {
+    const d = document.createElement('div');
+    d.className = 'step';
+    d.dataset.idx = String(i);
+    d.innerHTML = '<div class="who">' + s.who + '</div><div class="txt">' + s.text + '</div>' +
+      '<div class="controls"><button class="chip" data-v="1">这一步成立</button><button class="chip" data-v="0">这一步不成立</button></div>' +
+      '<div class="verdict"></div>';
+    box.appendChild(d);
+  });
+  box.addEventListener('click', e => {
+    const btn = e.target.closest ? e.target.closest('[data-v]') : null;
+    if (!btn) return;
+    const step = btn.closest('.step');
+    if (!step || step.classList.contains('done')) return;
+    nmStepsDone++;
+    const idx = parseInt(step.dataset.idx, 10);
+    const s = STEPS[idx];
+    const saidValid = btn.dataset.v === '1';
+    const right = saidValid === s.valid;
+    step.classList.add('done', right ? 'right' : 'wrong');
+    const v = step.querySelector('.verdict');
+    v.innerHTML = (right ? '✅ 判断正确 —— ' : '❌ 再想想 —— ') + s.why;
+    v.style.color = right ? '#7fa88f' : '#c9584f';
+    if (nmStepsDone >= STEPS.length) $('#nm-step-done').hidden = false;
+  });
+})();
+
+/* ================= 第 06 章:五条岔路 ================= */
+const ROADS = [
+  { id: 'passive', title: '消极虚无', en: 'Passive Nihilism', brief: '承认没有意义,然后不再追问。', out: '<b>代价:</b>它确实能让人免于失望——因为不再期待。但也把"我为什么起床"这个问题一并删掉了。尼采认为这不是解决,而是<b>衰弱者的退出</b>。' },
+  { id: 'exist', title: '存在主义', en: 'Existentialism', brief: '没有现成意义,那就由选择造出来。', out: '<b>代价:</b>意义是你自己造的,所以它<b>没有外部担保</b>——你无法再拿"这是天命"来给自己背书。萨特把这叫"人被判定为自由"。<br><span class="dim">→ 这正是下一站要展开的内容。</span>' },
+  { id: 'absurd', title: '荒诞主义', en: 'Absurdism', brief: '承认荒诞,然后反抗地活下去。', out: '<b>代价:</b>必须长期与一个没有答案的问题共处,而不能用任何"答案"麻醉自己(包括宗教的、也包括自杀的)。加缪说:必须想象西西弗斯是幸福的。<br><span class="dim">→ 这是第三站。</span>' },
+  { id: 'leap', title: '信仰跳跃', en: 'Leap of Faith', brief: '理性到不了的地方,用信仰跨过去。', out: '<b>代价:</b>这一步无法用论证完成,只能"跳"——克尔凯郭尔称之为<b>客观不确定性中的激情</b>。对信徒是解脱,对旁观者是无法检验的选择。' },
+  { id: 'revalue', title: '重估一切价值', en: 'Revaluation', brief: '清扫旧价值,自己立新的。', out: '<b>代价:</b>没有图纸。旧价值之所以能被清扫,正是因为没有更高的标准来判定新价值——所以创造者必须<b>自己承担立法的风险</b>。这是尼采最困难也最有争议的一步。' }
+];
+(function buildRoads() {
+  const box = $('#nm-roads');
+  ROADS.forEach(r => {
+    const b = document.createElement('button');
+    b.className = 'road';
+    b.dataset.id = r.id;
+    b.innerHTML = '<h4>' + r.title + '</h4><div class="en">' + r.en + '</div><p>' + r.brief + '</p>';
+    b.onclick = () => {
+      $$('#nm-roads .road').forEach(x => x.classList.toggle('on', x === b));
+      const box2 = $('#nm-outcome');
+      box2.innerHTML = '<div class="outcome"><h4>' + r.title + '</h4><p>' + r.out + '</p></div>';
+    };
+    box.appendChild(b);
+  });
+})();
+
+/* ================= 第 07 章:小测验 ================= */
+const QUIZ = [
+  { q: '虚无主义首先是什么?', opts: ['一种抑郁情绪', '一个关于意义与价值是否存在的主张', '一种生活方式', '对科学的否定'], ans: 1, explain: '它是有论证、有派别的哲学主张,而不是心情。"感到虚无"和"主张虚无"是两回事。' },
+  { q: '下列哪一项<b>不属于</b>虚无主义的三层?', opts: ['道德虚无主义', '认识论虚无主义', '存在虚无主义', '审美虚无主义'], ans: 3, explain: '哲学上通常区分道德、认识论、存在三层(有时加上政治虚无)。"审美虚无"不是一个标准分类。' },
+  { q: '尼采"上帝死了"这句话的本意更接近?', opts: ['庆祝无神论胜利', '诊断:最高价值失去了支撑,而人们尚未意识到后果', '宣判信徒有罪', '主张科学万能'], ans: 1, explain: '原文里那位疯人冲进市集却无人愿听——尼采说的是这场坍塌的后果还没被消化。虚无主义 = 最高价值自行贬黜。' },
+  { q: '从"道德不是客观的"能推出"道德没有效力"吗?', opts: ['能,这是直接推论', '不能,这是从"缺少某种依据"偷换到"缺少一切约束"', '能,但只在现代社会成立', '不能,因为道德本来就是客观的'], ans: 1, explain: '这是本站第三步检验的核心:同情、契约、共同体、自尊都可以成为遵守道德的理由——只是它们是人间的依据。' },
+  { q: '消极虚无主义与积极虚无主义的区别在于?', opts: ['一个信神,一个不信', '一个用"没意义"为放弃作证,一个清扫旧价值以创造新价值', '一个是道德层面,一个是认识层面', '一个属于古代,一个属于现代'], ans: 1, explain: '尼采的区分不在于是否承认坍塌,而在于面对坍塌的方向:沉下去,还是腾出地方重建。' }
+];
+let qi = 0, qscore = 0;
+function quizRender() {
+  const wrap = $('#quiz-card');
+  if (qi >= QUIZ.length) {
+    wrap.innerHTML = '<div class="quiz-done"><div class="big">' + (qscore === QUIZ.length ? '🕳' : qscore >= 3 ? '😐' : '💪') + '</div><h3>得分:' + qscore + ' / ' + QUIZ.length + '</h3><p>' + (qscore === QUIZ.length ? '满分。下一步:去想"那我该怎么办"。' : qscore >= 3 ? '不错!回去把第二步检验再看一遍。' : '别急——先记住一句:虚无主义是诊断,不是判决。') + '</p><button class="btn primary" id="quiz-restart">再测一次</button></div>';
+    $('#quiz-restart').onclick = () => { qi = 0; qscore = 0; quizRender(); };
+    return;
+  }
+  const item = QUIZ[qi];
+  wrap.innerHTML = '<div class="quiz-q"><span class="qno">第 ' + (qi + 1) + ' 题</span><h3>' + item.q + '</h3></div><div class="quiz-opts" id="quiz-opts"></div><div class="quiz-fb" id="quiz-fb"></div><button class="btn" id="quiz-next" style="display:none">下一题 →</button>';
+  const opts = $('#quiz-opts');
+  item.opts.forEach((t, i) => {
+    const b = document.createElement('button');
+    b.className = 'opt';
+    b.textContent = String.fromCharCode(65 + i) + '. ' + t;
+    b.onclick = () => {
+      if (b.dataset.locked) return;
+      opts.querySelectorAll('.opt').forEach(o => o.dataset.locked = '1');
+      if (i === item.ans) qscore++;
+      opts.querySelectorAll('.opt').forEach((o, j) => o.classList.add(j === item.ans ? 'correct' : 'wrong'));
+      $('#quiz-fb').innerHTML = '<div class="fb ' + (i === item.ans ? 'good' : 'bad') + '">' + (i === item.ans ? '✅ 正确!' : '❌ 不对哦') + '<p>' + item.explain + '</p></div>';
+      const next = $('#quiz-next');
+      next.style.display = '';
+      next.textContent = qi === QUIZ.length - 1 ? '看结果 🏁' : '下一题 →';
+    };
+    opts.appendChild(b);
+  });
+  $('#quiz-next').onclick = () => { qi++; quizRender(); };
+}
+quizRender();
+
+/* ================= 导航 ================= */
+const CHAPTERS = $$('.chapter');
+let cur = 0;
+const navDots = $('#nav-dots');
+CHAPTERS.forEach((_, i) => {
+  const b = document.createElement('button');
+  b.className = 'dot';
+  b.textContent = i;
+  b.title = '第 ' + i + ' 节';
+  b.onclick = () => go(i);
+  navDots.appendChild(b);
+});
+function go(i) {
+  cur = clamp(i, 0, CHAPTERS.length - 1);
+  CHAPTERS.forEach((c, idx) => c.classList.toggle('active', idx === cur));
+  $$('#nav-dots .dot').forEach((d, idx) => {
+    d.classList.toggle('on', idx === cur);
+    d.classList.toggle('done', idx < cur);
+  });
+  $('#prev-btn').disabled = cur === 0;
+  $('#next-btn').disabled = cur === CHAPTERS.length - 1;
+  $('#prog-fill').style.width = ((cur + 1) / CHAPTERS.length * 100) + '%';
+  $('#prog-text').textContent = (cur + 1) + ' / ' + CHAPTERS.length;
+  scrollTo({ top: 0, behavior: 'smooth' });
+  if (cur === 2) nmUpdate();
+  if (cur === 3 && nmTl.shown === 0) nmTlPlay();
+}
+$('#prev-btn').onclick = () => go(cur - 1);
+$('#next-btn').onclick = () => go(cur + 1);
+addEventListener('keydown', e => {
+  const t = e.target;
+  if (t && (t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA')) return;
+  if (e.key === 'ArrowRight') go(cur + 1);
+  if (e.key === 'ArrowLeft') go(cur - 1);
+});
+
+/* 初始化(顺序:先建内容,再同步状态,最后进第 0 章) */
+nmBuild();
+go(0);
+
+/* 暴露给调试与自检 */
+window.__nm = {
+  go, getCur: () => cur,
+  nm, nmBuild, nmPull, nmUpdate, PILLARS, FLOORS,
+  nmTlPlay, tlShown: () => nmTl.shown,
+  MODES, STEPS, ROADS, LAYERS
+};
+document.body.dataset.ready = '1';
+</script>
+</body>
+</html>

@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="用交互式动画讲透计算机中的负数:补码。钟表模型、取反加一、溢出、减法即加法。">
+<title>补码游乐场 · 用动画搞懂计算机里的负数</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎡</text></svg>">
+<style>
+:root{
+  --bg:#0b1220; --card:rgba(30,41,59,.5); --line:rgba(148,163,184,.16);
+  --txt:#e2e8f0; --dim:#94a3b8; --dim2:#64748b;
+  --cyan:#22d3ee; --magenta:#f472b6; --amber:#fbbf24; --green:#34d399; --red:#f87171;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+[hidden]{display:none!important;}
+html,body{height:100%;}
+body{
+  min-height:100vh; display:flex; flex-direction:column;
+  font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,sans-serif;
+  color:var(--txt); line-height:1.65;
+  background:
+    radial-gradient(1100px 700px at 85% -10%, rgba(30,58,138,.35), transparent 60%),
+    radial-gradient(900px 600px at -10% 110%, rgba(112,26,117,.25), transparent 60%),
+    var(--bg);
+}
+a{color:var(--cyan);}
+/* ---------- hero ---------- */
+.hero{padding:34px 20px 14px; text-align:center;}
+.hero h1{
+  font-size:clamp(30px,5.5vw,46px); letter-spacing:2px; font-weight:800;
+  background:linear-gradient(90deg,var(--cyan),var(--magenta),var(--amber));
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+}
+.hero .sub{margin-top:6px; color:var(--dim); font-size:15px;}
+.hero .meta{margin-top:12px; display:flex; gap:8px; justify-content:center; flex-wrap:wrap;}
+.tag{font-size:12px; padding:4px 10px; border-radius:999px; border:1px solid var(--line); color:var(--dim); background:rgba(15,23,42,.6);}
+/* ---------- progress ---------- */
+.prog{position:relative; height:6px; margin:20px auto 10px; width:min(760px,92%); background:rgba(148,163,184,.15); border-radius:99px; overflow:hidden;}
+#prog-fill{height:100%; width:0; border-radius:99px; background:linear-gradient(90deg,var(--cyan),var(--magenta)); transition:width .5s ease;}
+#nav-dots{display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin:8px auto 4px; max-width:760px;}
+.dot{
+  width:30px; height:30px; border-radius:50%; border:1px solid var(--line);
+  background:rgba(15,23,42,.7); color:var(--dim); font:600 13px ui-monospace,Consolas,monospace;
+  cursor:pointer; transition:.2s;
+}
+.dot:hover{transform:translateY(-2px); color:var(--txt);}
+.dot.on{background:var(--cyan); color:#0b1220; border-color:var(--cyan); box-shadow:0 0 14px rgba(34,211,238,.45);}
+.dot.done{background:rgba(34,211,238,.18); border-color:rgba(34,211,238,.4); color:var(--cyan);}
+/* ---------- main ---------- */
+main{flex:1; width:min(900px,94%); margin:0 auto; padding:10px 0 30px;}
+.chapter{display:none;}
+.chapter.active{display:block; animation:fadeUp .45s ease;}
+@keyframes fadeUp{from{opacity:0; transform:translateY(14px);} to{opacity:1; transform:none;}}
+.ch-head{display:flex; align-items:baseline; gap:12px; margin:26px 0 14px;}
+.ch-num{font:800 20px ui-monospace,Consolas,monospace; color:var(--magenta);}
+.ch-head h2{font-size:clamp(20px,3.4vw,26px);}
+.card{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:20px 22px; margin-bottom:16px; backdrop-filter:blur(6px);}
+.card p{margin:8px 0;}
+.lead{font-size:17px;}
+b,strong{color:#fff;}
+.hl{color:var(--amber);}
+.dim{color:var(--dim);} .dim2{color:var(--dim2); font-size:13px; margin-top:8px;}
+.insight{
+  border-left:3px solid var(--cyan); background:rgba(34,211,238,.07);
+  padding:12px 16px; border-radius:0 12px 12px 0; margin:14px 0 0; font-size:15px;
+}
+.insight.warn{border-color:var(--red); background:rgba(248,113,113,.07);}
+.eq{font:600 clamp(16px,2.6vw,22px) ui-monospace,Consolas,monospace; letter-spacing:.5px; color:#f8fafc;}
+/* ---------- buttons & chips ---------- */
+.btn{
+  border:1px solid var(--line); background:rgba(15,23,42,.75); color:var(--txt);
+  padding:9px 18px; border-radius:12px; font-size:14px; cursor:pointer; transition:.18s; font-family:inherit;
+}
+.btn:hover:not(:disabled){border-color:var(--cyan); color:var(--cyan); transform:translateY(-1px);}
+.btn:disabled{opacity:.4; cursor:not-allowed;}
+.btn.primary{background:linear-gradient(90deg,#0891b2,#a21caf); border:none; color:#fff; font-weight:600;}
+.btn.primary:hover{filter:brightness(1.15); color:#fff;}
+.chip{
+  border:1px solid var(--line); background:rgba(15,23,42,.7); color:var(--dim);
+  padding:5px 12px; border-radius:999px; font-size:13px; cursor:pointer; transition:.15s; font-family:inherit;
+}
+.chip:hover{border-color:var(--cyan); color:var(--cyan);}
+.chip.on{background:var(--cyan); color:#0b1220; border-color:var(--cyan); font-weight:600;}
+/* ---------- bits ---------- */
+.bitsrow{display:flex; gap:6px; flex-wrap:nowrap; min-height:52px; align-items:center;}
+.bits-scroll{overflow-x:auto; padding-bottom:4px;}
+.bit{
+  width:40px; height:48px; border-radius:9px; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  background:#0f172a; border:1px solid var(--line); font:700 19px/1 ui-monospace,"Cascadia Mono",Consolas,monospace;
+  flex:0 0 auto; transition:.18s;
+}
+.bit .v{line-height:1;}
+.bit .w{font-size:9.5px; color:var(--dim2); margin-top:3px; font-weight:600;}
+.bit.b1{color:var(--cyan); border-color:rgba(34,211,238,.55); box-shadow:0 0 12px rgba(34,211,238,.18) inset, 0 0 8px rgba(34,211,238,.12);}
+.bit.b0{color:var(--dim2);}
+.bit.q{border-style:dashed; border-color:rgba(248,113,113,.45);} .bit.q .v{color:var(--red);}
+.bit.va.b1{color:var(--green); border-color:rgba(52,211,153,.55); box-shadow:0 0 12px rgba(52,211,153,.16) inset;}
+.bit.vb.b1{color:var(--amber); border-color:rgba(251,191,36,.55); box-shadow:0 0 12px rgba(251,191,36,.16) inset;}
+.bit.vc.b1{color:var(--magenta); border-color:rgba(244,114,182,.55); box-shadow:0 0 12px rgba(244,114,182,.16) inset;}
+.bit.flip-in{animation:flipIn .45s ease both;}
+@keyframes flipIn{from{transform:rotateX(90deg); opacity:0;} to{transform:none; opacity:1;}}
+.carrybit{height:26px; background:transparent; border:none; box-shadow:none; font-size:15px; color:var(--dim2);}
+.carrybit.on{color:var(--amber); font-weight:700;}
+.oprow{display:flex; align-items:center; gap:14px; margin:10px 0; flex-wrap:wrap;}
+.oplabel{width:190px; font:600 13px ui-monospace,Consolas,monospace; color:var(--dim); flex:0 0 auto;}
+/* ---------- dial ---------- */
+.dial-wrap{display:flex; justify-content:center; width:100%;}
+.legend{display:flex; gap:16px; justify-content:center; font-size:12.5px; color:var(--dim); margin-top:10px; flex-wrap:wrap;}
+.lg span{display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:5px;}
+.lg.pos span{background:var(--green);} .lg.neg span{background:var(--red);}
+/* ---------- layout ---------- */
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:18px; align-items:start;}
+@media (max-width:820px){ .grid2{grid-template-columns:1fr;} }
+.panel{background:rgba(15,23,42,.5); border:1px solid var(--line); border-radius:14px; padding:16px;}
+.panel h4{margin-bottom:10px; font-size:15px; color:var(--dim); font-weight:600; letter-spacing:1px;}
+.field{display:flex; align-items:center; gap:10px; margin:10px 0; flex-wrap:wrap;}
+.field label{font-size:13px; color:var(--dim); min-width:26px;}
+.field input[type=range]{flex:1; min-width:120px; accent-color:var(--cyan);}
+.field input[type=number], select{
+  background:#0f172a; color:var(--txt); border:1px solid var(--line); border-radius:9px;
+  padding:7px 10px; font:600 14px ui-monospace,Consolas,monospace;
+}
+select{cursor:pointer;}
+.info-chips{display:flex; gap:8px; flex-wrap:wrap; margin:10px 0;}
+.infobadge{font:600 13px ui-monospace,Consolas,monospace; padding:6px 12px; border-radius:9px; border:1px solid var(--line); background:rgba(15,23,42,.7); color:var(--dim);}
+.infobadge b{color:var(--cyan);}
+.badge.warn{display:inline-block; margin-top:10px; padding:8px 14px; border-radius:10px; background:rgba(248,113,113,.12); border:1px solid rgba(248,113,113,.45); color:var(--red); font-weight:600; font-size:14px; animation:pulse .8s ease infinite alternate;}
+@keyframes pulse{from{transform:scale(1);} to{transform:scale(1.03);}}
+/* ---------- quiz ---------- */
+.quiz-q h3{font-size:18px; margin:4px 0 14px;}
+.qno{font:700 13px ui-monospace,Consolas,monospace; color:var(--magenta);}
+.quiz-opts{display:flex; flex-direction:column; gap:10px;}
+.opt{
+  text-align:left; padding:12px 16px; border-radius:12px; border:1px solid var(--line);
+  background:rgba(15,23,42,.7); color:var(--txt); font-size:15px; cursor:pointer; transition:.15s; font-family:inherit;
+}
+.opt:hover{border-color:var(--cyan); transform:translateX(4px);}
+.opt.correct{border-color:var(--green); background:rgba(52,211,153,.12); color:var(--green);}
+.opt.wrong{border-color:var(--red); background:rgba(248,113,113,.1); color:var(--red);}
+.opt[data-locked]{cursor:default; opacity:.85;}
+.quiz-fb{margin-top:14px; min-height:20px;}
+.fb{padding:12px 16px; border-radius:12px; font-weight:600; animation:fadeUp .35s ease;}
+.fb.good{background:rgba(52,211,153,.1); border:1px solid rgba(52,211,153,.4); color:var(--green);}
+.fb.bad{background:rgba(248,113,113,.1); border:1px solid rgba(248,113,113,.4); color:var(--red);}
+.fb p{font-weight:400; font-size:14px; margin-top:6px; color:var(--txt);}
+.quiz-done{text-align:center; padding:26px 10px;}
+.quiz-done .big{font-size:52px;}
+.quiz-done h3{font-size:22px; margin:10px 0;}
+#quiz-next{margin-top:14px;}
+/* ---------- misc ---------- */
+#ch6-steps{margin:10px 0 0 20px; display:flex; flex-direction:column; gap:8px;}
+#ch6-steps li{font-size:15px;}
+.sumgrid{display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; margin-top:8px;}
+.sumcard{background:rgba(15,23,42,.65); border:1px solid var(--line); border-left:3px solid var(--cyan); border-radius:12px; padding:14px 16px;}
+.sumcard h4{margin-bottom:6px; font-size:15px;}
+.sumcard p{font-size:13.5px; color:var(--dim);}
+.sumcard:nth-child(2){border-left-color:var(--green);}
+.sumcard:nth-child(3){border-left-color:var(--amber);}
+.sumcard:nth-child(4){border-left-color:var(--red);}
+.sumcard:nth-child(5){border-left-color:var(--magenta);}
+/* ---------- footer nav ---------- */
+.navbar{
+  position:sticky; bottom:0; display:flex; align-items:center; justify-content:center; gap:16px;
+  padding:12px 16px; background:rgba(11,18,32,.85); backdrop-filter:blur(10px);
+  border-top:1px solid var(--line); z-index:10;
+}
+#prog-text{font:600 12px ui-monospace,Consolas,monospace; color:var(--dim2); min-width:52px; text-align:center;}
+.kbd{color:var(--dim2); font-size:12px; margin-left:6px;}
+.footnote{display:block; text-align:center; color:var(--dim2); font-size:12px; padding:10px;}
+@media (max-width:560px){ .bit{width:34px; height:42px; font-size:16px;} .bitsrow{gap:4px;} .oplabel{width:100%;} }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <h1>补码游乐场</h1>
+  <p class="sub">用一座数字钟表,搞懂计算机里的负数</p>
+  <div class="meta">
+    <span class="tag">知识点:补码(Two's Complement)</span>
+    <span class="tag">时长:约 5 分钟</span>
+    <span class="tag">难度:入门</span>
+  </div>
+  <div class="prog"><div id="prog-fill"></div></div>
+  <nav id="nav-dots" aria-label="章节导航"></nav>
+</header>
+
+<main>
+
+  <!-- ============ 00 引子 ============ -->
+  <section class="chapter" id="ch0">
+    <div class="ch-head"><span class="ch-num">00</span><h2>引子:负号去哪儿了?</h2></div>
+    <div class="card">
+      <p class="lead">电脑里只有 <b>0</b> 和 <b>1</b>,连「负号」都没有。正数好说,可 <b>−3</b> 该怎么存?</p>
+      <div class="oprow"><div class="oplabel">3 的 8 位二进制</div><div class="bitsrow" id="ch0-pos"></div></div>
+      <div class="oprow"><div class="oplabel">−3 存成什么?</div><div class="bitsrow" id="ch0-neg"></div></div>
+      <p class="dim" style="margin-top:14px">更离奇的是:8 位计算机里,<b class="hl">−1 长这样 → 11111111</b>,看着比 255 还大。这绝不是随便定的。</p>
+      <div class="insight">今天我们用一座「数字钟表」把这件怪事彻底讲明白。全站 5 分钟,用 <b>← →</b> 键或下方圆点切换章节。</div>
+    </div>
+  </section>
+
+  <!-- ============ 01 钟表模型 ============ -->
+  <section class="chapter" id="ch1">
+    <div class="ch-head"><span class="ch-num">01</span><h2>钟表模型:数会在表盘上绕圈</h2></div>
+    <div class="card">
+      <p>先看生活里的钟:23 点再过 2 小时是 <b>1 点</b>,不是 25 点——因为钟是 <b>mod 12</b> 的世界,走到头就绕回。</p>
+      <p>现在把钟换成只有 16 个刻度的表盘(4 位,<b>mod 16</b>)。<b>顺时针走 = 加,逆时针走 = 减</b>。</p>
+      <div class="dial-wrap"><canvas id="ch1-dial"></canvas></div>
+      <div class="legend"><span class="lg pos"><span></span>0 ~ 7 正数区</span><span class="lg neg"><span></span>8 ~ 15 负数区(8 = −8, 15 = −1)</span></div>
+      <div class="field" style="justify-content:center">
+        <button class="btn" id="ch1-minus">−1(逆时针)</button>
+        <button class="btn" id="ch1-plus">+1(顺时针)</button>
+        <button class="btn" id="ch1-reset">回到 0</button>
+        <button class="btn primary" id="ch1-demo">▶ 自动绕一圈</button>
+      </div>
+      <p class="eq" style="text-align:center; margin-top:10px">刻度 <span id="ch1-cur" class="hl">0</span> / 16 → 含义:<span id="ch1-mean">0</span></p>
+      <p class="dim" id="ch1-tip" style="text-align:center"></p>
+      <div class="insight" style="margin-top:14px"><b>关键发现:</b>从 0 逆时针走 1 格,落到的不是「−1」而是刻度 15。数学上 <b>−1 ≡ 15 (mod 16)</b>——它们在同一点上,只是读法不同。我们约定:把 8~15 这半圈直接读成 −8~−1。</div>
+      <p class="dim2" style="margin-top:12px">点一点,记住这些「双胞胎」:</p>
+      <div class="info-chips" id="ch1-eqlist"></div>
+    </div>
+  </section>
+
+  <!-- ============ 02 负数的真身 ============ -->
+  <section class="chapter" id="ch2">
+    <div class="ch-head"><span class="ch-num">02</span><h2>负数的真身:找一个「替身」</h2></div>
+    <div class="card">
+      <p>要求很简单:<b>3 和它的负数加起来必须等于 0</b>。在 mod 16 的表盘上,谁来扮演 −3?</p>
+      <p class="eq" id="ch2-eq" style="text-align:center; margin:12px 0">3 + 13 = 16 ≡ 0 (mod 16)</p>
+      <div class="dial-wrap"><canvas id="ch2-dial"></canvas></div>
+      <div class="legend"><span class="lg" style="color:#34d399">● 先走 x 格</span><span class="lg" style="color:#f472b6">● 再走 16−x 格,刚好绕回 0</span></div>
+      <div class="field" style="justify-content:center">
+        <label>x =</label>
+        <input type="number" id="ch2-x" min="0" max="15" value="3">
+        <button class="btn primary" id="ch2-run">▶ 验证 x + (16−x) = 0</button>
+      </div>
+      <p class="dim2">试试:</p>
+      <div class="info-chips" id="ch2-examples">
+        <button class="chip" data-x="3">3 → 13</button>
+        <button class="chip" data-x="5">5 → 11</button>
+        <button class="chip" data-x="1">1 → 15</button>
+        <button class="chip" data-x="7">7 → 9</button>
+        <button class="chip" data-x="9">9 → 7</button>
+        <button class="chip" data-x="0">0 → 0(自己)</button>
+      </div>
+      <div class="insight" style="margin-top:14px">
+        <b>公式:</b>n 位表盘上,−x 的替身是 <b>2ⁿ − x</b>。<br>
+        因为 x + (2ⁿ − x) = 2ⁿ,而 2ⁿ 在 mod 2ⁿ 的表盘上就是 <b>0</b>——正好绕回起点。<br>
+        <span class="dim">注意:0 的补码是 0 自己;最小的负数没有正数版(下一节会讲到)。</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 03 取反加一 ============ -->
+  <section class="chapter" id="ch3">
+    <div class="ch-head"><span class="ch-num">03</span><h2>取反加一:教科书上的魔法口诀</h2></div>
+    <div class="card">
+      <p>「取反加一」想必你在书里背过。现在看看它到底在干什么——<b>一步步来</b>:</p>
+      <div class="field">
+        <label>x =</label>
+        <input type="number" id="ch3-x" min="-128" max="127" value="3">
+        <button class="btn primary" id="ch3-step">步进 ▶</button>
+      </div>
+      <div class="info-chips" id="ch3-stagebtns">
+        <button class="chip on">① 原码</button>
+        <button class="chip">② 取反</button>
+        <button class="chip">③ 加一</button>
+        <button class="chip">④ 验证</button>
+      </div>
+      <div class="oprow"><div class="oplabel" id="ch3-la"></div><div class="bitsrow" id="ch3-row-a"></div></div>
+      <div class="oprow"><div class="oplabel" id="ch3-lb"></div><div class="bitsrow" id="ch3-row-b"></div></div>
+      <div class="oprow"><div class="oplabel"></div><div class="bitsrow" id="ch3-row-carry"></div></div>
+      <div class="oprow"><div class="oplabel" id="ch3-lc"></div><div class="bitsrow" id="ch3-row-c"></div></div>
+      <div class="oprow"><div class="oplabel"></div><div id="ch3-row-d"></div></div>
+      <div class="insight" style="margin-top:14px">
+        <b>为什么取反加一有效?</b>对任意 x,x 与 ~x 逐位相加,每一位都是 1,所以 <b>x + ~x = 11111111 = 255</b>。
+        于是 ~x + 1 = (255 − x) + 1 = <b>256 − x ≡ −x (mod 256)</b>。<br>
+        这个口诀对负数也成立:把 −x 的补码再取反加一,又变回 x。
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 04 实战转换器 ============ -->
+  <section class="chapter" id="ch4">
+    <div class="ch-head"><span class="ch-num">04</span><h2>实战转换器:亲手拼一个负数</h2></div>
+    <div class="card">
+      <div class="field">
+        <label>位数</label>
+        <select id="ch4-bits">
+          <option value="4">4 位</option>
+          <option value="8" selected>8 位</option>
+          <option value="16">16 位</option>
+        </select>
+        <label>数值</label>
+        <input type="number" id="ch4-num" value="-3">
+        <button class="btn" id="ch4-random">🎲 随机</button>
+      </div>
+      <div class="field"><input type="range" id="ch4-range" value="-3"><span class="dim2" id="ch4-rangeinfo"></span></div>
+      <div class="info-chips">
+        <span class="infobadge" id="ch4-signed">有符号: −3</span>
+        <span class="infobadge" id="ch4-unsigned">无符号: 253</span>
+        <span class="infobadge" id="ch4-hex">0xFD</span>
+      </div>
+      <div class="bits-scroll"><div class="bitsrow" id="ch4-bits-row"></div></div>
+      <p class="dim2" style="margin-top:8px">每个格子下方的数字是它的<b>位权</b>:把所有「1」的位权相加,就是它的无符号值。</p>
+      <div class="grid2" style="margin-top:14px">
+        <div class="panel">
+          <h4>它在表盘上的位置</h4>
+          <div class="dial-wrap"><canvas id="ch4-dial"></canvas></div>
+          <div class="legend"><span class="lg pos"><span></span>正数</span><span class="lg neg"><span></span>负数(−128 ~ −1)</span></div>
+        </div>
+        <div class="panel">
+          <h4>怎么读?</h4>
+          <p>看<b>最高位</b>:是 0 → 直接当正数读;是 1 → 按补码读(取反加一拿回绝对值,或记住:它 = 表盘刻度 − 256)。</p>
+          <p style="margin-top:10px">比如 253:刻度落在红色半圈,所以它是 <b>253 − 256 = −3</b>。</p>
+          <div class="insight" style="margin-top:12px"><b>范围:</b>n 位补码表示 <b>−2ⁿ⁻¹ ~ 2ⁿ⁻¹−1</b>。4 位是 −8~7,8 位是 −128~127,16 位是 −32768~32767。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 05 溢出 ============ -->
+  <section class="chapter" id="ch5">
+    <div class="ch-head"><span class="ch-num">05</span><h2>溢出:在表盘上绕一圈的代价</h2></div>
+    <div class="card">
+      <p>8 位表盘只有 256 个刻度。算出来的数如果超出 <b>−128 ~ 127</b>,就会像钟表走到 12 点一样——<b>绕回另一边</b>。</p>
+      <div class="grid2">
+        <div class="panel">
+          <h4>加法实验室(8 位)</h4>
+          <div class="field"><label>a</label><input type="range" id="ch5-a" min="-128" max="127" value="127"><input type="number" id="ch5-na" value="127"></div>
+          <div class="field"><label>b</label><input type="range" id="ch5-b" min="-128" max="127" value="1"><input type="number" id="ch5-nb" value="1"></div>
+          <p class="eq" id="ch5-expr">127 + 1 = 128</p>
+          <p>8 位表盘显示:<b id="ch5-result">−128</b></p>
+          <div class="badge warn" id="ch5-ovf" hidden>⚠ 溢出!</div>
+          <div class="bits-scroll" style="margin-top:10px"><div class="bitsrow" id="ch5-bits"></div></div>
+          <p class="dim2">试试:</p>
+          <div class="info-chips" id="ch5-presets">
+            <button class="chip" data-v="127,1">127 + 1</button>
+            <button class="chip" data-v="-128,-1">−128 − 1</button>
+            <button class="chip" data-v="64,64">64 + 64</button>
+            <button class="chip" data-v="100,50">100 + 50</button>
+            <button class="chip" data-v="5,3">5 + 3</button>
+            <button class="chip" id="ch5-random">🎲 随机</button>
+          </div>
+        </div>
+        <div class="panel">
+          <h4>表盘视角</h4>
+          <div class="dial-wrap"><canvas id="ch5-dial"></canvas></div>
+          <div class="legend"><span class="lg" style="color:#34d399">● a</span><span class="lg" style="color:#f472b6">● b</span><span class="lg" style="color:#fbbf24">● a+b</span></div>
+        </div>
+      </div>
+      <div class="insight warn" style="margin-top:14px"><b>判断规则:</b>只有<b>同号相加</b>才可能溢出——两个正数相加得到负数 = 上溢;两个负数相加得到正数 = 下溢。异号相加永远安全。</div>
+    </div>
+  </section>
+
+  <!-- ============ 06 减法=加法 ============ -->
+  <section class="chapter" id="ch6">
+    <div class="ch-head"><span class="ch-num">06</span><h2>减法=加法:CPU 的偷懒秘诀</h2></div>
+    <div class="card">
+      <p>既然 −b 有替身,减法也能改头换面:</p>
+      <div class="grid2">
+        <div class="panel">
+          <h4>减法实验室(8 位)</h4>
+          <div class="field"><label>a</label><input type="range" id="ch6-a" min="-128" max="127" value="5"><input type="number" id="ch6-na" value="5"></div>
+          <div class="field"><label>b</label><input type="range" id="ch6-b" min="-128" max="127" value="3"><input type="number" id="ch6-nb" value="3"></div>
+          <button class="btn primary" id="ch6-replay">▶ 重放动画</button>
+          <ol id="ch6-steps"></ol>
+        </div>
+        <div class="panel">
+          <h4>表盘视角</h4>
+          <div class="dial-wrap"><canvas id="ch6-dial"></canvas></div>
+          <div class="legend"><span class="lg" style="color:#34d399">● a</span><span class="lg" style="color:#f472b6">● −b 的补码</span><span class="lg" style="color:#fbbf24">● 结果</span></div>
+        </div>
+      </div>
+      <div class="insight" style="margin-top:14px"><b>结论:</b>减法和负数都变成「加上补码」,符号位也和普通位一样参与运算。<b>CPU 里只需要一个加法器</b>——这正是补码被发明的真正原因:让硬件简单到极致。</div>
+    </div>
+  </section>
+
+  <!-- ============ 07 小测验 ============ -->
+  <section class="chapter" id="ch7">
+    <div class="ch-head"><span class="ch-num">07</span><h2>小测验:你学会了吗?</h2></div>
+    <div class="card" id="quiz-card"></div>
+  </section>
+
+  <!-- ============ 08 总结 ============ -->
+  <section class="chapter" id="ch8">
+    <div class="ch-head"><span class="ch-num">08</span><h2>总结:五张卡片带走</h2></div>
+    <div class="card">
+      <div class="sumgrid">
+        <div class="sumcard"><h4>① 表盘 = 模运算</h4><p>n 位数字活在 mod 2ⁿ 的表盘上,走到头就绕回——就像钟表是 mod 12。</p></div>
+        <div class="sumcard"><h4>② 负数找替身</h4><p>−x 的补码 ≡ 2ⁿ − x,因为它与 x 相加正好 ≡ 0 (mod 2ⁿ)。</p></div>
+        <div class="sumcard"><h4>③ 取反加一</h4><p>x + ~x = 全 1,所以 ~x + 1 = 2ⁿ − x ≡ −x。口诀背后是这条恒等式。</p></div>
+        <div class="sumcard"><h4>④ 范围与溢出</h4><p>n 位补码表示 −2ⁿ⁻¹ ~ 2ⁿ⁻¹−1;越界就绕圈,同号相加才可能溢出。</p></div>
+        <div class="sumcard"><h4>⑤ 减法就是加法</h4><p>−b 用补码替换后,减法变成加法,CPU 只要一个加法器。</p></div>
+      </div>
+      <div class="insight" style="margin-top:18px">
+        <b>一句话总结:</b>负数,不过是数字钟表上<b>逆时针走的路</b>。下次看到 11111111 代表 −1,别再觉得奇怪啦。🎡
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="navbar">
+  <button class="btn" id="prev-btn">← 上一节</button>
+  <span id="prog-text">1 / 9</span>
+  <button class="btn primary" id="next-btn">下一节 →</button>
+</footer>
+<footer class="footnote">补码游乐场 · 纯 HTML/CSS/JS,零依赖 · 键盘 ← → 切换章节</footer>
+
+<script>
+'use strict';
+/* ================= 工具 ================= */
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const easeOutCubic = t => 1 - Math.pow(1 - t, 3);
+
+function toUint(v, bits) { const m = 2 ** bits; return ((v % m) + m) % m; }
+function fromUint(u, bits) { const h = 2 ** (bits - 1); return u >= h ? u - 2 ** bits : u; }
+function toBits(v, bits) { const u = toUint(v, bits); const a = []; for (let i = bits - 1; i >= 0; i--) a.push(Math.floor(u / 2 ** i) % 2); return a; }
+function bitsToUint(a) { return a.reduce((s, b) => s * 2 + b, 0); }
+const fmtBits = a => a.join('');
+
+function animate(from, to, dur, cb, done) {
+  const t0 = performance.now();
+  const step = now => {
+    const t = clamp((now - t0) / dur, 0, 1);
+    cb(from + (to - from) * easeOutCubic(t));
+    if (t < 1) requestAnimationFrame(step); else if (done) done();
+  };
+  requestAnimationFrame(step);
+}
+
+function addOneCarries(bitsArr) {
+  const n = bitsArr.length, res = bitsArr.slice(), carries = new Array(n).fill(0);
+  let c = 1;
+  for (let i = n - 1; i >= 0; i--) {
+    carries[i] = c;
+    const s = res[i] + c;
+    res[i] = s % 2;
+    c = s >> 1;
+  }
+  return { res, carries, carryOut: c };
+}
+
+/* ================= 位格子 ================= */
+function makeBit(bit, weight, cls) {
+  const d = document.createElement('div');
+  d.className = 'bit b' + bit + (cls ? ' ' + cls : '');
+  if (weight != null) d.innerHTML = '<span class="v">' + bit + '</span><span class="w">' + weight + '</span>';
+  else d.innerHTML = '<span class="v">' + bit + '</span>';
+  return d;
+}
+
+function renderBitsRow(el, value, bits, opts) {
+  opts = opts || {};
+  el.innerHTML = '';
+  const arr = toBits(value, bits);
+  arr.forEach((b, i) => {
+    const w = opts.weights ? 2 ** (bits - 1 - i) : null;
+    const d = makeBit(b, w, opts.cls);
+    if (opts.flip) { d.classList.add('flip-in'); d.style.animationDelay = (bits - 1 - i) * (opts.stepMs || 70) + 'ms'; }
+    el.appendChild(d);
+  });
+  return arr;
+}
+
+function renderCarryRow(el, carries) {
+  el.innerHTML = '';
+  const n = carries.length;
+  for (let i = 0; i < n; i++) {
+    const d = document.createElement('div');
+    d.className = 'bit carrybit' + (carries[i] ? ' on' : '');
+    d.innerHTML = carries[i] ? '↑' : '&nbsp;';
+    if (carries[i]) { d.classList.add('flip-in'); d.style.animationDelay = (n - 1 - i) * 80 + 'ms'; }
+    el.appendChild(d);
+  }
+}
+
+/* ================= 表盘 ================= */
+class Dial {
+  constructor(canvas, cfg) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.cfg = Object.assign({ segments: 16, labelEvery: 1, zoneStart: null, center: null }, cfg);
+    this.needles = (cfg.needles || [{ value: 0, color: '#22d3ee', label: '' }]).map(n => ({ ...n, _anim: n.value }));
+    this._raf = null; this._dpr = 1; this._size = 300;
+    this.resize();
+    addEventListener('resize', () => this.resize());
+    this.render();
+  }
+  updateConfig(cfg) { Object.assign(this.cfg, cfg); this.render(); }
+  setNeedle(i, value, animate, dur) {
+    const n = this.needles[i]; if (!n) return;
+    dur = dur || 800;
+    if (animate === false) { n.value = value; n._anim = value; this.render(); return; }
+    const from = n._anim != null ? n._anim : n.value;
+    n.value = value;
+    cancelAnimationFrame(this._raf);
+    const t0 = performance.now();
+    const step = now => {
+      const t = clamp((now - t0) / dur, 0, 1);
+      n._anim = from + (value - from) * easeOutCubic(t);
+      this.render();
+      if (t < 1) this._raf = requestAnimationFrame(step);
+    };
+    this._raf = requestAnimationFrame(step);
+  }
+  resize() {
+    const parent = this.canvas.parentElement;
+    const w = parent ? parent.clientWidth : 300;
+    const s = clamp(w, 200, 430);
+    const dpr = window.devicePixelRatio || 1;
+    this._dpr = dpr; this._size = s;
+    this.canvas.width = Math.round(s * dpr);
+    this.canvas.height = Math.round(s * dpr);
+    this.canvas.style.width = s + 'px';
+    this.canvas.style.height = s + 'px';
+    this.render();
+  }
+  render() {
+    const c = this.cfg, ctx = this.ctx;
+    const s = this._size, dpr = this._dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, s, s);
+    const cx = s / 2, cy = s / 2, R = s / 2 - 16;
+    const seg = c.segments;
+    const ang = i => (i / seg) * Math.PI * 2 - Math.PI / 2;
+    // 底环
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(13,20,36,0.7)'; ctx.fill();
+    ctx.strokeStyle = 'rgba(148,163,184,0.28)'; ctx.lineWidth = 1.5; ctx.stroke();
+    // 负数区
+    if (c.zoneStart != null) {
+      ctx.beginPath(); ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, R, ang(c.zoneStart), ang(seg));
+      ctx.closePath(); ctx.fillStyle = 'rgba(248,113,113,0.10)'; ctx.fill();
+    }
+    if (seg <= 64) {
+      for (let i = 0; i < seg; i++) {
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, R, ang(i), ang(i + 1)); ctx.closePath();
+        ctx.fillStyle = i % 2 === 0 ? 'rgba(51,65,85,0.30)' : 'rgba(51,65,85,0.5)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(148,163,184,0.12)'; ctx.lineWidth = 1; ctx.stroke();
+      }
+      ctx.font = '600 ' + Math.max(11, s * 0.034) + 'px ui-monospace,Consolas,monospace';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      const lr = R * 0.72;
+      for (let i = 0; i < seg; i += c.labelEvery) {
+        const a = ang(i) + Math.PI / seg;
+        ctx.fillStyle = c.zoneStart != null && i >= c.zoneStart ? '#fda4af' : '#94a3b8';
+        ctx.fillText(String(i), cx + Math.cos(a) * lr, cy + Math.sin(a) * lr);
+      }
+    } else if (seg <= 1024) {
+      for (let i = 0; i < seg; i++) {
+        ctx.beginPath(); ctx.arc(cx, cy, R, ang(i), ang(i + 1));
+        ctx.strokeStyle = c.zoneStart != null && i >= c.zoneStart ? 'rgba(248,113,113,0.55)' : 'rgba(100,116,139,0.55)';
+        ctx.lineWidth = seg <= 256 ? 2.2 : 1.2;
+        ctx.stroke();
+      }
+      ctx.font = '600 ' + Math.max(10, s * 0.026) + 'px ui-monospace,Consolas,monospace';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      const lr = R * 0.86;
+      for (let i = 0; i < seg; i += c.labelEvery) {
+        const a = ang(i);
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillText(String(i), cx + Math.cos(a) * lr, cy + Math.sin(a) * lr);
+      }
+    } else {
+      // 超大表盘:平滑圆环
+      ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(100,116,139,0.5)'; ctx.lineWidth = 4; ctx.stroke();
+      if (c.zoneStart != null) {
+        ctx.beginPath(); ctx.arc(cx, cy, R, ang(c.zoneStart), ang(seg));
+        ctx.strokeStyle = 'rgba(248,113,113,0.7)'; ctx.lineWidth = 4; ctx.stroke();
+      }
+      ctx.font = '600 ' + Math.max(10, s * 0.024) + 'px ui-monospace,Consolas,monospace';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      const lr = R * 0.86;
+      for (let i = 0; i < seg; i += c.labelEvery) {
+        const a = ang(i);
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillText(String(i), cx + Math.cos(a) * lr, cy + Math.sin(a) * lr);
+      }
+    }
+    // 指针
+    this.needles.forEach(n => {
+      const v = ((n._anim != null ? n._anim : n.value) % seg + seg) % seg;
+      const a = ang(v);
+      const tip = R - 16;
+      const x = cx + Math.cos(a) * tip, y = cy + Math.sin(a) * tip;
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(x, y);
+      ctx.strokeStyle = n.color; ctx.lineWidth = 3; ctx.lineCap = 'round';
+      ctx.shadowColor = n.color; ctx.shadowBlur = 10; ctx.stroke();
+      ctx.shadowBlur = 0;
+      ctx.beginPath(); ctx.arc(x, y, 6, 0, Math.PI * 2); ctx.fillStyle = n.color; ctx.fill();
+      ctx.beginPath(); ctx.arc(x, y, 3, 0, Math.PI * 2); ctx.fillStyle = '#0b1220'; ctx.fill();
+      const lx = x + Math.cos(a) * 18, ly = y + Math.sin(a) * 18;
+      ctx.font = '700 12px ui-monospace,Consolas,monospace';
+      ctx.textAlign = Math.cos(a) > 0 ? 'left' : Math.cos(a) < 0 ? 'right' : 'center';
+      ctx.textBaseline = Math.sin(a) > 0 ? 'top' : 'bottom';
+      ctx.fillStyle = n.color;
+      ctx.fillText((n.label ? n.label + ':' : '') + Math.round(v), lx, ly);
+    });
+    // 中心文字
+    if (typeof c.center === 'function') {
+      const lines = c.center(s, this) || [];
+      lines.forEach((line, i) => {
+        ctx.font = i === 0 ? '700 17px "PingFang SC","Microsoft YaHei",sans-serif' : '600 12px ui-monospace,Consolas,monospace';
+        ctx.fillStyle = i === 0 ? '#e2e8f0' : '#64748b';
+        ctx.fillText(line, cx, cy - 6 + i * 17);
+      });
+    }
+    // 外圈
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(148,163,184,0.2)'; ctx.lineWidth = 6; ctx.stroke();
+  }
+}
+
+/* ================= 第 00 章:引子 ================= */
+renderBitsRow($('#ch0-pos'), 3, 8, {});
+(function () {
+  const neg = $('#ch0-neg');
+  for (let i = 0; i < 8; i++) {
+    const d = document.createElement('div');
+    d.className = 'bit q';
+    d.innerHTML = '<span class="v">?</span>';
+    neg.appendChild(d);
+  }
+})();
+
+/* ================= 第 01 章:钟表模型 ================= */
+let ch1v = 0;
+const dial1 = new Dial($('#ch1-dial'), {
+  segments: 16, labelEvery: 1, zoneStart: 8,
+  needles: [{ value: 0, color: '#22d3ee', label: '' }],
+  center: () => [ch1v + ' / 16', 'mod 16']
+});
+function ch1Hint(v) {
+  if (v === 0) return '0 是起点。试试按「−1」,逆时针走一格?';
+  if (v < 8) return '正数区:顺时针走了 ' + v + ' 格,刻度 ' + v + ' 就是 ' + v + '。';
+  if (v === 15) return '刻度 15 = −1!从 0 逆时针走 1 格就到了。';
+  if (v === 8) return '刻度 8 = −8:正好半圈,正负交界处。';
+  return '负数区:刻度 ' + v + ' 读作 ' + (v - 16) + '。';
+}
+function ch1Set(v, animate) {
+  ch1v = ((v % 16) + 16) % 16;
+  dial1.setNeedle(0, ch1v, animate);
+  updateCh1();
+}
+function updateCh1() {
+  $('#ch1-cur').textContent = ch1v;
+  $('#ch1-mean').textContent = ch1v >= 8 ? (ch1v - 16) + '(即 −' + (16 - ch1v) + ')' : String(ch1v);
+  $('#ch1-tip').textContent = ch1Hint(ch1v);
+  dial1.render();
+}
+$('#ch1-minus').onclick = () => ch1Set(ch1v - 1);
+$('#ch1-plus').onclick = () => ch1Set(ch1v + 1);
+$('#ch1-reset').onclick = () => ch1Set(0);
+$('#ch1-demo').onclick = () => {
+  ch1Set(0, false);
+  setTimeout(() => ch1Set(15), 250);
+  setTimeout(() => ch1Set(0), 1500);
+};
+(function () {
+  const list = $('#ch1-eqlist');
+  for (let i = 15; i >= 8; i--) {
+    const c = document.createElement('button');
+    c.className = 'chip';
+    c.textContent = i + ' = ' + (i - 16);
+    c.onclick = () => ch1Set(i);
+    list.appendChild(c);
+  }
+})();
+ch1Set(0, false);
+
+/* ================= 第 02 章:负数的真身 ================= */
+let ch2x = 3;
+const dial2 = new Dial($('#ch2-dial'), {
+  segments: 16, zoneStart: 8,
+  needles: [
+    { value: 3, color: '#34d399', label: 'x' },
+    { value: 13, color: '#f472b6', label: '16−x' }
+  ],
+  center: () => [ch2x + ' + ' + (16 - ch2x) + ' = 16', '≡ 0 (mod 16)']
+});
+function ch2Run() {
+  let x = parseInt($('#ch2-x').value, 10);
+  if (isNaN(x)) x = 3;
+  x = clamp(x, 0, 15);
+  $('#ch2-x').value = x;
+  ch2x = x;
+  $('#ch2-eq').textContent = x + ' + ' + (16 - x) + ' = 16 ≡ 0 (mod 16)' + (x === 0 ? ' —— 0 的补码是它自己' : '');
+  dial2.setNeedle(0, 0, false);
+  dial2.setNeedle(1, 0, false);
+  dial2.render();
+  setTimeout(() => dial2.setNeedle(0, x, true, 700), 150);
+  setTimeout(() => {
+    dial2.setNeedle(1, x, false);
+    dial2.setNeedle(1, 16, true, 900);
+  }, 1050);
+}
+$('#ch2-run').onclick = ch2Run;
+$('#ch2-x').addEventListener('keydown', e => { if (e.key === 'Enter') ch2Run(); });
+$$('#ch2-examples .chip').forEach(c => c.onclick = () => { $('#ch2-x').value = c.dataset.x; ch2Run(); });
+ch2Run();
+
+/* ================= 第 03 章:取反加一 ================= */
+const ch3 = { x: 3, stage: 3 };
+const ch3rows = {
+  a: $('#ch3-row-a'), b: $('#ch3-row-b'),
+  carry: $('#ch3-row-carry'), c: $('#ch3-row-c'), d: $('#ch3-row-d')
+};
+function ch3SetStage(s) {
+  ch3.stage = clamp(s, 0, 3);
+  $$('#ch3-stagebtns .chip').forEach((b, i) => b.classList.toggle('on', i === ch3.stage));
+  ch3Render();
+}
+function ch3Render() {
+  const x = ch3.x;
+  const ux = toUint(x, 8);
+  const uxBits = toBits(ux, 8);
+  const notBits = uxBits.map(b => 1 - b);
+  const { res, carries } = addOneCarries(notBits);
+  const comp = toUint(-x, 8);
+  // 先清空
+  ['b', 'carry', 'c', 'd'].forEach(k => ch3rows[k].innerHTML = '');
+  $('#ch3-lb').textContent = '';
+  $('#ch3-lc').textContent = '';
+  // ① 原码
+  renderBitsRow(ch3rows.a, ux, 8, { cls: 'va' });
+  $('#ch3-la').textContent = 'x = ' + x + ' → ' + fmtBits(uxBits);
+  // ② 取反
+  if (ch3.stage >= 1) {
+    notBits.forEach((b, i) => {
+      const d = makeBit(b, null, 'vb');
+      d.classList.add('flip-in');
+      d.style.animationDelay = (7 - i) * 80 + 'ms';
+      ch3rows.b.appendChild(d);
+    });
+    $('#ch3-lb').textContent = '取反 ~x → ' + fmtBits(notBits) + ' (= ' + (255 - ux) + ')';
+  }
+  // ③ 加一
+  if (ch3.stage >= 2) {
+    renderCarryRow(ch3rows.carry, carries);
+    res.forEach((b, i) => {
+      const d = makeBit(b, null, 'vc');
+      d.classList.add('flip-in');
+      d.style.animationDelay = (7 - i) * 90 + 'ms';
+      ch3rows.c.appendChild(d);
+    });
+    $('#ch3-lc').textContent = '+1 → ' + fmtBits(res) + ' (= ' + comp + ',有符号读作 ' + fromUint(comp, 8) + ')';
+  }
+  // ④ 验证
+  if (ch3.stage >= 3) {
+    const p = document.createElement('p');
+    p.className = 'ok';
+    p.style.color = '#34d399';
+    p.style.fontWeight = '600';
+    p.textContent = x === 0
+      ? '0 的补码是它自己:0 + 0 = 0 ✓'
+      : '验证:' + x + ' + ' + comp + ' = ' + (x + comp) + ' ≡ 0 (mod 256) ✓';
+    ch3rows.d.appendChild(p);
+    const note = document.createElement('p');
+    note.className = 'dim2';
+    note.textContent = '对称性:把补码再取反加一,又变回原数——这个技巧对正负数都成立。';
+    ch3rows.d.appendChild(note);
+  }
+}
+$('#ch3-step').onclick = () => ch3SetStage((ch3.stage + 1) % 4);
+$$('#ch3-stagebtns .chip').forEach((b, i) => b.onclick = () => ch3SetStage(i));
+$('#ch3-x').addEventListener('change', () => {
+  let v = parseInt($('#ch3-x').value, 10);
+  if (isNaN(v)) v = 0;
+  v = clamp(v, -128, 127);
+  $('#ch3-x').value = v;
+  ch3.x = v;
+  ch3Render();
+});
+ch3SetStage(3);
+
+/* ================= 第 04 章:实战转换器 ================= */
+const ch4 = { bits: 8, val: -3 };
+const dial4 = new Dial($('#ch4-dial'), {
+  segments: 256, labelEvery: 16, zoneStart: 128,
+  needles: [{ value: 0, color: '#22d3ee', label: '' }],
+  center: () => [String(ch4.val), 'mod ' + (2 ** ch4.bits)]
+});
+function ch4Cfg() {
+  const b = ch4.bits;
+  return {
+    segments: 2 ** b,
+    labelEvery: b <= 4 ? 1 : b <= 8 ? 16 : 8192,
+    zoneStart: 2 ** (b - 1)
+  };
+}
+function ch4Refresh() {
+  const b = ch4.bits;
+  const lo = -(2 ** (b - 1)), hi = 2 ** (b - 1) - 1;
+  ch4.val = clamp(ch4.val, lo, hi);
+  const u = toUint(ch4.val, b);
+  dial4.updateConfig(ch4Cfg());
+  dial4.setNeedle(0, u, false);
+  dial4.render();
+  renderBitsRow($('#ch4-bits-row'), ch4.val, b, { weights: true });
+  $('#ch4-signed').innerHTML = '有符号: <b>' + ch4.val + '</b>';
+  $('#ch4-unsigned').innerHTML = '无符号(表盘刻度): <b>' + u + '</b>';
+  $('#ch4-hex').innerHTML = '十六进制: <b>0x' + u.toString(16).toUpperCase().padStart(Math.ceil(b / 4), '0') + '</b>';
+  $('#ch4-range').min = lo; $('#ch4-range').max = hi;
+  $('#ch4-range').value = ch4.val;
+  $('#ch4-num').min = lo; $('#ch4-num').max = hi;
+  $('#ch4-num').value = ch4.val;
+  $('#ch4-rangeinfo').textContent = '范围:' + lo + ' ~ ' + hi + '(共 ' + (2 ** b) + ' 个值)';
+}
+$('#ch4-bits').addEventListener('change', e => { ch4.bits = +e.target.value; ch4Refresh(); });
+$('#ch4-range').addEventListener('input', e => { ch4.val = +e.target.value; ch4Refresh(); });
+$('#ch4-num').addEventListener('input', e => {
+  const v = parseInt(e.target.value, 10);
+  if (!isNaN(v)) { ch4.val = v; ch4Refresh(); }
+});
+$('#ch4-num').addEventListener('change', e => {
+  let v = parseInt(e.target.value, 10);
+  if (isNaN(v)) v = 0;
+  ch4.val = v;
+  ch4Refresh();
+});
+$('#ch4-random').onclick = () => {
+  const b = ch4.bits;
+  ch4.val = Math.floor(Math.random() * (2 ** b)) - 2 ** (b - 1);
+  ch4Refresh();
+};
+ch4Refresh();
+
+/* ================= 第 05 章:溢出 ================= */
+const ch5 = { a: 127, b: 1 };
+const dial5 = new Dial($('#ch5-dial'), {
+  segments: 256, labelEvery: 32, zoneStart: 128,
+  needles: [
+    { value: 0, color: '#34d399', label: 'a' },
+    { value: 0, color: '#f472b6', label: 'b' },
+    { value: 0, color: '#fbbf24', label: 'a+b' }
+  ],
+  center: () => [ch5.a + ' + ' + ch5.b, 'mod 256']
+});
+function ch5Refresh() {
+  const a = ch5.a, b = ch5.b, s = a + b;
+  const u = toUint(s, 8);
+  const shown = fromUint(u, 8);
+  const ovf = s > 127 || s < -128;
+  dial5.setNeedle(0, toUint(a, 8), false);
+  dial5.setNeedle(1, toUint(b, 8), false);
+  dial5.setNeedle(2, u, false);
+  dial5.render();
+  $('#ch5-expr').textContent = a + ' + ' + b + ' = ' + s;
+  $('#ch5-result').textContent = shown;
+  const badge = $('#ch5-ovf');
+  badge.hidden = !ovf;
+  if (ovf) badge.textContent = '⚠ 溢出!' + (s > 127 ? '正数太大,绕到了负数区' : '负数太小,绕到了正数区');
+  renderBitsRow($('#ch5-bits'), shown, 8, { weights: true });
+}
+function ch5Set(a, b) {
+  ch5.a = clamp(a, -128, 127); ch5.b = clamp(b, -128, 127);
+  $('#ch5-a').value = ch5.a; $('#ch5-b').value = ch5.b;
+  $('#ch5-na').value = ch5.a; $('#ch5-nb').value = ch5.b;
+  ch5Refresh();
+}
+function makeNumPair(rangeSel, numSel, state, key, min, max, onChange) {
+  const range = $(rangeSel), num = $(numSel);
+  range.min = min; range.max = max; num.min = min; num.max = max;
+  range.addEventListener('input', () => { state[key] = +range.value; num.value = range.value; onChange(); });
+  num.addEventListener('input', () => {
+    const v = parseInt(num.value, 10);
+    if (!isNaN(v)) { state[key] = clamp(v, min, max); range.value = state[key]; onChange(); }
+  });
+  num.addEventListener('change', () => {
+    let v = parseInt(num.value, 10);
+    if (isNaN(v)) v = 0;
+    state[key] = clamp(v, min, max);
+    num.value = state[key]; range.value = state[key];
+    onChange();
+  });
+}
+makeNumPair('#ch5-a', '#ch5-na', ch5, 'a', -128, 127, ch5Refresh);
+makeNumPair('#ch5-b', '#ch5-nb', ch5, 'b', -128, 127, ch5Refresh);
+const rnd = () => Math.floor(Math.random() * 256) - 128;
+$$('#ch5-presets .chip').forEach(c => {
+  if (c.id === 'ch5-random') { c.onclick = () => ch5Set(rnd(), rnd()); return; }
+  c.onclick = () => {
+    const p = c.dataset.v.split(',').map(Number);
+    ch5Set(p[0], p[1]);
+  };
+});
+ch5Refresh();
+
+/* ================= 第 06 章:减法=加法 ================= */
+const ch6 = { a: 5, b: 3 };
+const dial6 = new Dial($('#ch6-dial'), {
+  segments: 256, labelEvery: 32, zoneStart: 128,
+  needles: [
+    { value: 0, color: '#34d399', label: 'a' },
+    { value: 0, color: '#f472b6', label: '−b' },
+    { value: 0, color: '#fbbf24', label: '结果' }
+  ],
+  center: () => [ch6.a + ' − ' + ch6.b + ' = ' + (ch6.a - ch6.b), 'mod 256']
+});
+function ch6Refresh() {
+  const a = ch6.a, b = ch6.b;
+  const nb = toUint(-b, 8);
+  const sumU = toUint(a + nb, 8);
+  const r = a - b;
+  const rW = fromUint(toUint(r, 8), 8);
+  const ovf = rW !== r;
+  dial6.setNeedle(0, toUint(a, 8), false);
+  dial6.setNeedle(1, nb, false);
+  dial6.setNeedle(2, sumU, false);
+  dial6.render();
+  const steps = $('#ch6-steps');
+  steps.innerHTML = '';
+  const li = t => { const e = document.createElement('li'); e.innerHTML = t; steps.appendChild(e); };
+  li('把 <b>−' + Math.abs(b) + '</b> 换成补码:−' + Math.abs(b) + ' ≡ 256 − ' + Math.abs(b) + ' = <b>' + nb + '</b>');
+  li('减法变成加法:<b>' + a + ' + ' + nb + ' = ' + (a + nb) + '</b>');
+  li('取模 256 → <b>' + rW + '</b>' + (ovf ? '(越界,绕圈)' : '') + ' = ' + a + ' − ' + b + ' ✓');
+  li('结论:CPU 不需要减法器,减法全走加法。');
+}
+function ch6Replay() {
+  const a = ch6.a, b = ch6.b;
+  const nb = toUint(-b, 8), sumU = toUint(a + nb, 8);
+  dial6.setNeedle(0, 0, false);
+  dial6.setNeedle(1, 0, false);
+  dial6.setNeedle(2, 0, false);
+  dial6.render();
+  setTimeout(() => dial6.setNeedle(0, toUint(a, 8), true, 700), 150);
+  setTimeout(() => dial6.setNeedle(1, nb, true, 800), 1050);
+  setTimeout(() => dial6.setNeedle(2, sumU, true, 800), 2000);
+}
+$('#ch6-replay').onclick = ch6Replay;
+makeNumPair('#ch6-a', '#ch6-na', ch6, 'a', -128, 127, ch6Refresh);
+makeNumPair('#ch6-b', '#ch6-nb', ch6, 'b', -128, 127, ch6Refresh);
+ch6Refresh();
+
+/* ================= 第 07 章:小测验 ================= */
+const QUIZ = [
+  { q: '-1 的 8 位补码(二进制)是?', opts: ['10000001', '11111111', '11111110', '00000001'], ans: 1, explain: '8 位表盘逆时针走一格:0 → 255,255 = 11111111,所以 -1 的补码全是 1。' },
+  { q: '8 位补码能表示的范围是?', opts: ['0 ~ 255', '-255 ~ 255', '-128 ~ 127', '-127 ~ 128'], ans: 2, explain: '最高位 0 表示 0~127,最高位 1 表示 -128~-1,一共 256 个值。' },
+  { q: '8 位计算机里,127 + 1 的结果是?', opts: ['128', '-128(溢出)', '0', '255'], ans: 1, explain: '127+1=128 超出范围,在钟表上绕了一圈落到 -128,这就是整数溢出。' },
+  { q: '为什么「取反加一」就是负数的补码?', opts: ['因为 1+1=10', 'x + ~x = 全 1,再加 1 正好凑成 2ⁿ,mod 2ⁿ 等于 0', 'CPU 的爱好', '取反可以省电'], ans: 1, explain: 'x + ~x = 111…111 = 2ⁿ−1,所以 ~x + 1 = 2ⁿ − x ≡ −x (mod 2ⁿ)。' },
+  { q: '5 − 3 在计算机内部实际执行的是?', opts: ['5 − 3', '5 + (−3 的补码)', '5 × 3', '5 ÷ 3'], ans: 1, explain: '5 + 253 = 258 ≡ 2 (mod 256)。减法被换成加法,CPU 只需要加法器。' }
+];
+let qi = 0, qscore = 0;
+function quizRender() {
+  const wrap = $('#quiz-card');
+  if (qi >= QUIZ.length) {
+    wrap.innerHTML = '<div class="quiz-done"><div class="big">' + (qscore === QUIZ.length ? '🎉' : qscore >= 3 ? '😄' : '💪') + '</div><h3>得分:' + qscore + ' / ' + QUIZ.length + '</h3><p>' + (qscore === QUIZ.length ? '满分!你已经彻底掌握补码了!' : qscore >= 3 ? '不错!回去把钟表再玩一遍吧。' : '别灰心,把前几节再走一遍。') + '</p><button class="btn primary" id="quiz-restart">再测一次</button></div>';
+    $('#quiz-restart').onclick = () => { qi = 0; qscore = 0; quizRender(); };
+    return;
+  }
+  const item = QUIZ[qi];
+  wrap.innerHTML = '<div class="quiz-q"><span class="qno">第 ' + (qi + 1) + ' 题</span><h3>' + item.q + '</h3></div><div class="quiz-opts" id="quiz-opts"></div><div class="quiz-fb" id="quiz-fb"></div><button class="btn" id="quiz-next" style="display:none">下一题 →</button>';
+  const opts = $('#quiz-opts');
+  item.opts.forEach((t, i) => {
+    const b = document.createElement('button');
+    b.className = 'opt';
+    b.textContent = String.fromCharCode(65 + i) + '. ' + t;
+    b.onclick = () => {
+      if (b.dataset.locked) return;
+      opts.querySelectorAll('.opt').forEach(o => o.dataset.locked = '1');
+      if (i === item.ans) qscore++;
+      opts.querySelectorAll('.opt').forEach((o, j) => o.classList.add(j === item.ans ? 'correct' : 'wrong'));
+      $('#quiz-fb').innerHTML = '<div class="fb ' + (i === item.ans ? 'good' : 'bad') + '">' + (i === item.ans ? '✅ 正确!' : '❌ 不对哦') + '<p>' + item.explain + '</p></div>';
+      const next = $('#quiz-next');
+      next.style.display = '';
+      next.textContent = qi === QUIZ.length - 1 ? '看结果 🏁' : '下一题 →';
+    };
+    opts.appendChild(b);
+  });
+  $('#quiz-next').onclick = () => { qi++; quizRender(); };
+}
+quizRender();
+
+/* ================= 导航 ================= */
+const CHAPTERS = $$('.chapter');
+let cur = 0;
+const DIALS = [dial1, dial2, dial4, dial5, dial6];
+const navDots = $('#nav-dots');
+CHAPTERS.forEach((_, i) => {
+  const b = document.createElement('button');
+  b.className = 'dot';
+  b.textContent = i;
+  b.title = '第 ' + i + ' 节';
+  b.onclick = () => go(i);
+  navDots.appendChild(b);
+});
+const ENTER = {
+  1: updateCh1,
+  3: () => ch3SetStage(ch3.stage),
+  4: ch4Refresh,
+  5: ch5Refresh,
+  6: ch6Refresh
+};
+function go(i) {
+  cur = clamp(i, 0, CHAPTERS.length - 1);
+  CHAPTERS.forEach((c, idx) => c.classList.toggle('active', idx === cur));
+  $$('#nav-dots .dot').forEach((d, idx) => {
+    d.classList.toggle('on', idx === cur);
+    d.classList.toggle('done', idx < cur);
+  });
+  $('#prev-btn').disabled = cur === 0;
+  $('#next-btn').disabled = cur === CHAPTERS.length - 1;
+  $('#prog-fill').style.width = ((cur + 1) / CHAPTERS.length * 100) + '%';
+  $('#prog-text').textContent = (cur + 1) + ' / ' + CHAPTERS.length;
+  scrollTo({ top: 0, behavior: 'smooth' });
+  if (ENTER[cur]) ENTER[cur]();
+  requestAnimationFrame(() => DIALS.forEach(d => d.resize()));
+}
+$('#prev-btn').onclick = () => go(cur - 1);
+$('#next-btn').onclick = () => go(cur + 1);
+addEventListener('keydown', e => {
+  const t = e.target;
+  if (t && (t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA')) return;
+  if (e.key === 'ArrowRight') go(cur + 1);
+  if (e.key === 'ArrowLeft') go(cur - 1);
+});
+go(0);
+
+document.body.dataset.ready = '1';
+</script>
+</body>
+</html>

@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="交互式动画讲解享乐主义:昔勒尼派的当下强刺激 vs 伊壁鸠鲁的平静持久,用快乐曲线对比两者的总量,并澄清它不等于纵欲。">
+<title>享乐主义 · 快乐预算实验室</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍇</text></svg>">
+<style>
+:root{
+  --bg:#120a16;
+  --panel:rgba(240,230,240,.04);
+  --line:rgba(224,122,154,.18);
+  --txt:#f0e6f0;
+  --dim:#b09bb4;
+  --dim2:#7b6880;
+  --rose:#e07a9a;
+  --amber:#d9a257;
+  --lilac:#b39ad0;
+  --mint:#8fc0a9;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+[hidden]{display:none!important;}
+html{scroll-behavior:smooth;}
+body{
+  min-height:100vh; display:flex; flex-direction:column; color:var(--txt); line-height:1.75;
+  font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,sans-serif;
+  background:
+    radial-gradient(820px 520px at 80% -8%, rgba(224,122,154,.17), transparent 62%),
+    radial-gradient(720px 520px at 4% 106%, rgba(179,154,208,.14), transparent 62%),
+    var(--bg);
+}
+.hero,main,.navbar,.footnote{position:relative; z-index:1;}
+.hero{padding:34px 20px 10px; text-align:center;}
+.hero h1{font-size:clamp(30px,5.6vw,48px); font-weight:800; letter-spacing:.1em;
+  background:linear-gradient(96deg,#ffd9e3,#e07a9a 52%,#d9a257);
+  -webkit-background-clip:text; background-clip:text; color:transparent;}
+.hero .sub{margin-top:8px; color:var(--dim); font-size:15px;}
+.hero .meta{margin-top:14px; display:flex; gap:8px; justify-content:center; flex-wrap:wrap;}
+.tag{font-size:12px; padding:4px 11px; border-radius:999px; border:1px solid var(--line); color:var(--rose); background:rgba(224,122,154,.06); font-family:ui-monospace,Consolas,monospace;}
+.prog{position:relative; height:4px; margin:22px auto 10px; width:min(760px,92%); background:rgba(224,122,154,.14); border-radius:99px; overflow:hidden;}
+#prog-fill{height:100%; width:0; background:linear-gradient(90deg,var(--rose),var(--amber)); transition:width .5s ease;}
+#nav-dots{display:flex; gap:7px; justify-content:center; flex-wrap:wrap; margin:8px auto 4px; max-width:780px;}
+.dot{width:29px; height:29px; border-radius:8px; border:1px solid var(--line); background:rgba(18,10,22,.85); color:var(--dim2);
+  font:600 12.5px ui-monospace,Consolas,monospace; cursor:pointer; transition:.2s;}
+.dot:hover{transform:translateY(-2px); color:var(--rose);}
+.dot.on{background:var(--rose); color:#1a0b12; border-color:var(--rose);}
+.dot.done{background:rgba(224,122,154,.15); border-color:rgba(224,122,154,.42); color:var(--rose);}
+main{flex:1; width:min(960px,94%); margin:0 auto; padding:10px 0 30px;}
+.chapter{display:none;}
+.chapter.active{display:block; animation:fadeUp .45s ease;}
+@keyframes fadeUp{from{opacity:0; transform:translateY(14px);} to{opacity:1; transform:none;}}
+.ch-head{display:flex; align-items:baseline; gap:12px; margin:28px 0 14px;}
+.ch-num{font:700 19px ui-monospace,Consolas,monospace; color:var(--rose);}
+.ch-head h2{font-size:clamp(20px,3.4vw,26px);}
+.card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:20px 22px; margin-bottom:16px;}
+.card p{margin:8px 0;}
+.lead{font-size:17px;}
+b,strong{color:#fff;}
+.hl{color:var(--rose);} .hl-a{color:var(--amber);} .hl-m{color:var(--mint);}
+.dim{color:var(--dim);} .dim2{color:var(--dim2); font-size:13px; margin-top:8px;}
+.quote{border-left:2px solid var(--rose); padding:6px 0 6px 16px; margin:14px 0; font-size:16px; color:#fdf2f5;}
+.quote cite{display:block; margin-top:6px; font-size:12.5px; color:var(--dim2); font-style:normal;}
+.insight{border-left:2px solid var(--rose); background:rgba(224,122,154,.07); padding:12px 16px; border-radius:0 10px 10px 0; margin:14px 0 0; font-size:15px;}
+.insight.amber{border-color:var(--amber); background:rgba(217,162,87,.08);}
+.insight.mint{border-color:var(--mint); background:rgba(143,192,169,.08);}
+.insight.lilac{border-color:var(--lilac); background:rgba(179,154,208,.09);}
+.btn{border:1px solid var(--line); background:rgba(18,10,22,.85); color:var(--txt); padding:9px 17px;
+  border-radius:9px; font-size:14px; cursor:pointer; transition:.18s; font-family:inherit;}
+.btn:hover:not(:disabled){border-color:var(--rose); color:var(--rose);}
+.btn:disabled{opacity:.35; cursor:not-allowed;}
+.btn.primary{background:linear-gradient(90deg,#a8455f,#e592a6); border:none; color:#1a0b12; font-weight:700;}
+.btn.primary:hover:not(:disabled){filter:brightness(1.1); color:#1a0b12;}
+.btn.amber{background:linear-gradient(90deg,#a87a33,#e0b072); border:none; color:#1a1208; font-weight:700;}
+.btn.amber:hover:not(:disabled){filter:brightness(1.1); color:#1a1208;}
+.chip{border:1px solid var(--line); background:rgba(18,10,22,.8); color:var(--dim); padding:6px 13px;
+  border-radius:999px; font-size:13px; cursor:pointer; transition:.15s; font-family:inherit;}
+.chip:hover{border-color:var(--rose); color:var(--rose);}
+.chip.on{background:var(--rose); color:#1a0b12; border-color:var(--rose); font-weight:700;}
+.controls{display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:14px;}
+.status{font:600 14px "PingFang SC","Microsoft YaHei",sans-serif; color:var(--dim); margin-top:12px; min-height:22px;}
+.status.ok{color:var(--mint);} .status.warn{color:var(--amber);} .status.rose{color:var(--rose);}
+.pill{display:inline-block; font:600 13px ui-monospace,Consolas,monospace; padding:6px 12px; border-radius:8px;
+  border:1px solid var(--line); background:rgba(18,10,22,.8); color:var(--dim);}
+.pill b{color:var(--rose);}
+.stage{position:relative; width:100%; border:1px solid var(--line); border-radius:14px; overflow:hidden;
+  background:linear-gradient(180deg, rgba(224,122,154,.06), rgba(18,10,22,.6));}
+.dial-wrap{display:flex; justify-content:center; width:100%;}
+canvas{display:block; touch-action:none;}
+/* 两组数值 */
+.meters{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:14px;}
+@media (max-width:640px){ .meters{grid-template-columns:1fr;} }
+.meter{border:1px solid var(--line); border-radius:12px; padding:14px 16px; background:rgba(18,10,22,.6); transition:.3s;}
+.meter.kinetic{border-left:3px solid var(--rose);}
+.meter.kata{border-left:3px solid var(--mint);}
+.meter.off{opacity:.35;}
+.meter h4{font-size:14.5px;}
+.meter .en{font:600 11px ui-monospace,Consolas,monospace; color:var(--dim2); margin-top:2px;}
+.meter .big{font:700 26px ui-monospace,Consolas,monospace; margin-top:8px;}
+.meter.kinetic .big{color:var(--rose);}
+.meter.kata .big{color:var(--mint);}
+.meter .sub2{font-size:12.5px; color:var(--dim); margin-top:2px;}
+/* 两版对照 */
+.versus{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+@media (max-width:720px){ .versus{grid-template-columns:1fr;} }
+.vbox{border:1px solid var(--line); border-radius:12px; padding:16px; background:rgba(18,10,22,.55);}
+.vbox h4{font-size:15px; margin-bottom:2px;}
+.vbox .en{font:600 11.5px ui-monospace,Consolas,monospace; color:var(--dim2); margin-bottom:8px;}
+.vbox p{font-size:13.5px; color:var(--dim);}
+.vbox:nth-child(1){border-left:3px solid var(--rose);}
+.vbox:nth-child(2){border-left:3px solid var(--mint);}
+/* 三条配方 */
+.recs{display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px;}
+.rec{border:1px solid var(--line); border-left:3px solid var(--mint); border-radius:11px; padding:14px 16px; background:rgba(18,10,22,.55);}
+.rec h4{font-size:15px; margin-bottom:4px;}
+.rec p{font-size:13.5px; color:var(--dim);}
+.rec:nth-child(2){border-left-color:var(--amber);}
+.rec:nth-child(3){border-left-color:var(--lilac);}
+/* 测验 */
+.quiz-q h3{font-size:18px; margin:4px 0 14px;}
+.qno{font:700 13px ui-monospace,Consolas,monospace; color:var(--rose);}
+.quiz-opts{display:flex; flex-direction:column; gap:10px;}
+.opt{text-align:left; padding:12px 16px; border-radius:10px; border:1px solid var(--line);
+  background:rgba(18,10,22,.7); color:var(--txt); font-size:15px; cursor:pointer; transition:.15s; font-family:inherit;}
+.opt:hover{border-color:var(--rose); transform:translateX(4px);}
+.opt.correct{border-color:var(--mint); background:rgba(143,192,169,.12); color:var(--mint);}
+.opt.wrong{border-color:#b06a7a; background:rgba(176,106,122,.12); color:#d6a4ae;}
+.opt[data-locked]{cursor:default; opacity:.85;}
+.quiz-fb{margin-top:14px; min-height:20px;}
+.fb{padding:12px 16px; border-radius:10px; font-weight:600; animation:fadeUp .35s ease;}
+.fb.good{background:rgba(143,192,169,.12); border:1px solid rgba(143,192,169,.4); color:var(--mint);}
+.fb.bad{background:rgba(176,106,122,.12); border:1px solid rgba(176,106,122,.45); color:#d6a4ae;}
+.fb p{font-weight:400; font-size:14px; margin-top:6px; color:var(--txt);}
+.quiz-done{text-align:center; padding:24px 10px;}
+.quiz-done .big{font-size:50px;}
+.quiz-done h3{font-size:22px; margin:10px 0;}
+#quiz-next{margin-top:14px;}
+.sumgrid{display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px;}
+.sumcard{background:rgba(18,10,22,.6); border:1px solid var(--line); border-left:3px solid var(--rose); border-radius:12px; padding:14px 16px;}
+.sumcard h4{margin-bottom:6px; font-size:15px;}
+.sumcard p{font-size:13.5px; color:var(--dim);}
+.sumcard:nth-child(2){border-left-color:var(--mint);}
+.sumcard:nth-child(3){border-left-color:var(--amber);}
+.sumcard:nth-child(4){border-left-color:var(--lilac);}
+.navbar{position:sticky; bottom:0; display:flex; align-items:center; justify-content:center; gap:16px;
+  padding:12px 16px; background:rgba(18,10,22,.9); backdrop-filter:blur(10px); border-top:1px solid var(--line); z-index:10;}
+#prog-text{font:600 12px ui-monospace,Consolas,monospace; color:var(--dim2); min-width:52px; text-align:center;}
+.footnote{display:block; text-align:center; color:var(--dim2); font-size:12px; padding:10px;}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <h1>享乐主义</h1>
+  <p class="sub">快乐是唯一的善 —— 但"快乐"这个词,两个学派用法完全相反</p>
+  <div class="meta">
+    <span class="tag">生活与实在 · 第 2 站</span>
+    <span class="tag">约 7 分钟</span>
+    <span class="tag">1 个核心实验</span>
+  </div>
+  <div class="prog"><div id="prog-fill"></div></div>
+  <nav id="nav-dots" aria-label="章节导航"></nav>
+</header>
+
+<main>
+
+  <!-- 00 -->
+  <section class="chapter" id="ch0">
+    <div class="ch-head"><span class="ch-num">00</span><h2>引子:它被当成"纵欲"的同义词</h2></div>
+    <div class="card">
+      <p class="lead">"享乐主义"在今天几乎等于"吃喝玩乐、及时行乐"。但哲学史上,这个词最著名的捍卫者,过的是<b class="hl-m">面包、清水、花园和朋友</b>的生活。</p>
+      <p>享乐主义(Hedonism)的核心主张其实很简单:<b>快乐是唯一内在的善</b>——别的东西(财富、名声、德性)只有在能带来快乐时才值得要。</p>
+      <p>但在"快乐是什么"这个问题上,古代有两条完全相反的路:</p>
+      <div class="versus">
+        <div class="vbox">
+          <h4>昔勒尼派 · 亚里斯提卜</h4>
+          <div class="en">Cyrenaic · 约前 435–356</div>
+          <p>快乐是<b>当下的、强烈的、身体性的</b>。它是一段正在发生的运动,来了就享受它。<br><span class="dim">峰值要高。</span></p>
+        </div>
+        <div class="vbox">
+          <h4>伊壁鸠鲁派</h4>
+          <div class="en">Epicurean · 前 341–270</div>
+          <p>快乐是<b>身体无痛 + 心灵无扰</b>(aponia + ataraxia)。它是一种安静的状态,不是刺激。<br><span class="dim">峰值低,但连绵不断。</span></p>
+        </div>
+      </div>
+      <div class="insight">两种都叫"享乐主义",但一个在读"爽",一个在读"不难受"。<b>下面的实验会告诉你,为什么伊壁鸠鲁认为第二种才是更划算的。</b></div>
+    </div>
+  </section>
+
+  <!-- 01 -->
+  <section class="chapter" id="ch1">
+    <div class="ch-head"><span class="ch-num">01</span><h2>先看两个学派的差别</h2></div>
+    <div class="card">
+      <p>它们共享同一个前提(快乐是善),分歧在<b>操作层面</b>:</p>
+      <div class="insight amber"><b>昔勒尼派:</b>快乐是"运动的"(kinetic)——它是一段过程,像吃到美食那几秒。所以应该抓住当下,越强越好。<br><b>伊壁鸠鲁:</b>快乐是"静态的"(katastematic)——不是"吃到"的爽,而是"不饿"的安稳。所以最快乐的人不是吃最多的人,而是<b>需求最少的人</b>。</div>
+      <div class="quote">面包和水带来快乐时,奢侈就没有必要了。<cite>—— 伊壁鸠鲁,致美诺寇的信</cite></div>
+      <p>顺带说明一个关键点:伊壁鸠鲁<b>明确反对纵欲</b>。他的原话大意是——"一切快乐都值得选择,但不是所有快乐都值得追求",因为有些快乐会带来更大的痛苦(宿醉、依赖、失去自由)。</p>
+      <p class="dim2">他还特别重视两样东西:<b>友谊</b>(他说"没有朋友的生活,像狮子的生活")和<b>免于恐惧</b>(对神的恐惧、对死亡的恐惧)。这些都在他的"花园"里实践。</p>
+    </div>
+  </section>
+
+  <!-- 02 核心实验 -->
+  <section class="chapter" id="ch2">
+    <div class="ch-head"><span class="ch-num">02</span><h2>实验:快乐预算(一天 24 小时)</h2></div>
+    <div class="card">
+      <p>横轴是一天 24 小时,纵轴是此刻的快乐强度。<b>曲线下方的面积,就是这一天总共获得多少快乐。</b>两种日子各过一遍,看面积:</p>
+      <div class="stage" id="he-stage"><div class="dial-wrap"><canvas id="he-canvas"></canvas></div></div>
+      <p class="status" id="he-status">先选一种日子过过看。</p>
+      <div class="controls">
+        <button class="btn primary" id="he-kinetic">🍷 过一天「昔勒尼式」的日子</button>
+        <button class="btn amber" id="he-kata">🍞 过一天「伊壁鸠鲁式」的日子</button>
+        <button class="btn" id="he-reset">↻ 重置</button>
+      </div>
+      <div class="meters">
+        <div class="meter kinetic off" id="he-meter-k"><h4>昔勒尼式</h4><div class="en">Peak high, decay fast</div>
+          <div class="big" id="he-area-k">—</div><div class="sub2" id="he-peak-k">峰值 —</div></div>
+        <div class="meter kata off" id="he-meter-ka"><h4>伊壁鸠鲁式</h4><div class="en">Low but continuous</div>
+          <div class="big" id="he-area-ka">—</div><div class="sub2" id="he-peak-ka">峰值 —</div></div>
+      </div>
+      <div class="insight mint" id="he-done" hidden>
+        <b>关键结果:峰值高的那个,总面积反而小。</b><br>
+        昔勒尼式的一天有三次很爽的尖峰(大餐、购物、派对),但每次只持续几十分钟,而且注意——<b>第二、第三次的峰值更低了</b>(同样强度的刺激,效果在递减)。<br>
+        伊壁鸠鲁式的一天几乎没有尖峰,但它有一个稳定的底(不痛、不焦虑),加上几段安静的好——<b>把时间拉长,面积大得多。</b><br>
+        <span class="dim">这就是伊壁鸠鲁那句"面包和水"的真实含义:他不是在忍,他是在算账。</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 -->
+  <section class="chapter" id="ch3">
+    <div class="ch-head"><span class="ch-num">03</span><h2>伊壁鸠鲁的配方</h2></div>
+    <div class="card">
+      <p>如果快乐是"无痛 + 无扰",那么得到它的方法不是"加东西",而是<b>减东西</b>:</p>
+      <div class="recs">
+        <div class="rec"><h4>① 减掉不必要的欲望</h4>
+          <p>把欲望分三类:自然的且必要的(食物、安全)、自然的但不必要的(美食)、既不自然也不必要的(名声、奢侈)。<b>麻烦基本来自第三类。</b></p></div>
+        <div class="rec"><h4>② 减掉恐惧</h4>
+          <p>对神的恐惧、对死亡的恐惧——他说"死亡与我们无关:我们在时死亡不在,死亡在时我们不在"。恐惧一除,心就静了。</p></div>
+        <div class="rec"><h4>③ 加上友谊</h4>
+          <p>友谊是他认为最可靠的一种快乐:它不依赖运气、不会因消耗而减少,还能分担痛苦。</p></div>
+      </div>
+      <div class="insight">所以那个"花园"不是度假村,更像一个<b>低消耗、高稳定</b>的生活实验:少一点需求,就少一点可被夺走的东西;少一点可被夺走的东西,就少一点恐惧。</div>
+    </div>
+  </section>
+
+  <!-- 04 -->
+  <section class="chapter" id="ch4">
+    <div class="ch-head"><span class="ch-num">04</span><h2>和斯多葛对照:都主张简朴,理由相反</h2></div>
+    <div class="card">
+      <p>你在第三站见过斯多葛。有趣的是,这两个学派<b>都劝你过简朴的生活</b>,但给出的理由几乎相反:</p>
+      <div class="versus">
+        <div class="vbox" style="border-left-color:var(--amber)">
+          <h4>斯多葛</h4>
+          <div class="en">德性是目的</div>
+          <p>简朴是因为<b>外在之物不决定你活得好不好</b>;真正的好在德性(智慧、勇气、正义、节制)。快乐只是"可取之物",不是目的。</p>
+        </div>
+        <div class="vbox">
+          <h4>伊壁鸠鲁</h4>
+          <div class="en">快乐是目的</div>
+          <p>简朴是因为<b>它能让快乐总量最大化</b>;德性是达到宁静的<b>手段</b>(不义的人永远在恐惧,所以不可能安宁)。</p>
+        </div>
+      </div>
+      <div class="insight lilac">一个把快乐当工具,一个把快乐当目的——但结论却撞在了一起。<b>这说明"简朴"本身不是某个学派的口号,而是两条不同推理路的交点。</b></div>
+    </div>
+  </section>
+
+  <!-- 05 -->
+  <section class="chapter" id="ch5">
+    <div class="ch-head"><span class="ch-num">05</span><h2>现代回声:享乐适应</h2></div>
+    <div class="card">
+      <p>实验里"第二、三次峰值更低"这件事,现代心理学有个名字:<b class="hl">享乐适应</b>(hedonic adaptation)——人对持续或重复的刺激会迅速适应,快感回到基线。</p>
+      <p>这基本是伊壁鸠鲁论证的经验版:<b>靠升级刺激来维持快乐,是一场永远追不上的跑步机。</b></p>
+      <div class="insight amber">当代心理学里和它最接近的概念是"主观幸福感"(subjective well-being)研究:收入超过一定水平后,幸福感的增长变得很平;而<b>社会关系、意义感、健康</b>的贡献更稳定。<br><span class="dim">这不是说伊壁鸠鲁赢了——只是说,两千三百年前那个"面包和水"的判断,在数据上不算离谱。</span></div>
+    </div>
+  </section>
+
+  <!-- 06 -->
+  <section class="chapter" id="ch6">
+    <div class="ch-head"><span class="ch-num">06</span><h2>误解与它要面对的反驳</h2></div>
+    <div class="card">
+      <div class="insight amber"><b>✗ "享乐主义 = 纵欲"</b><br>伊壁鸠鲁明确反对纵欲;亚里斯提卜也强调要"掌控快乐而不被它掌控"。把"快乐是善"读成"越多越好",恰恰是这两派都会拒绝的。</div>
+      <div class="insight amber" style="margin-top:12px"><b>✗ "享乐主义 = 自私"</b><br>伊壁鸠鲁把友谊列为最可靠的快乐之一;边沁的功利主义(最大幸福原则)也是享乐主义的一个分支,它的推论方向是"所有人的快乐都要算"。</div>
+      <div class="insight amber" style="margin-top:12px"><b>✗ "快乐可以被测量和比较"</b><br>这是它最大的理论弱点:我的快乐和你的快乐能相加吗?一只狗的快乐和一个人的快乐能放进同一个账户吗?<b>功利主义至今卡在这里。</b></div>
+      <p class="dim2">还有一个经典反驳叫「经验机器」(诺齐克):如果有一台机器能让你永远体验最快乐的人生,你愿意插进去吗?多数人说"不"——这暗示<b>快乐之外还有我们在意的东西</b>,哪怕只是"这是真的"。</p>
+    </div>
+  </section>
+
+  <!-- 07 -->
+  <section class="chapter" id="ch7">
+    <div class="ch-head"><span class="ch-num">07</span><h2>小测验:五个问题</h2></div>
+    <div class="card" id="quiz-card"></div>
+  </section>
+
+  <!-- 08 -->
+  <section class="chapter" id="ch8">
+    <div class="ch-head"><span class="ch-num">08</span><h2>总结:它是一道算术题</h2></div>
+    <div class="card">
+      <div class="sumgrid">
+        <div class="sumcard"><h4>① 主张很简单</h4><p>快乐是唯一内在的善,其它东西只在能带来快乐时才有价值。</p></div>
+        <div class="sumcard"><h4>② 但"快乐"有两解</h4><p>昔勒尼派:当下强烈的运动性快乐。伊壁鸠鲁:无痛无扰的静态快乐。结论完全相反。</p></div>
+        <div class="sumcard"><h4>③ 峰值高 ≠ 总量多</h4><p>强刺激尖峰短、会适应、需升级;低平的满足连绵不断。把时间拉长,后者面积更大。</p></div>
+        <div class="sumcard"><h4>④ 它不是纵欲</h4><p>两个学派都反对被快乐支配。真正的弱点不是"太放纵",而是"快乐能不能被测量和比较"。</p></div>
+      </div>
+      <div class="insight" style="margin-top:18px">
+        <b>一句话总结:</b>享乐主义不是"及时行乐",而是一句很冷静的话——<b>把快乐当目标,那就得算总账,而不是只数峰值。</b>🍇
+      </div>
+      <p class="dim2">延伸阅读:伊壁鸠鲁《致美诺寇的信》《梵蒂冈格言集》;亚里斯提卜的残篇;边沁《道德与立法原理导论》(功利主义)。下一站:<b>观念论</b>——一个更奇怪的问题:你看到的世界,真的是世界本身吗?</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="navbar">
+  <button class="btn" id="prev-btn">← 上一节</button>
+  <span id="prog-text">1 / 9</span>
+  <button class="btn primary" id="next-btn">下一节 →</button>
+</footer>
+<footer class="footnote">享乐主义 · 快乐预算实验室 · 反直觉研究所「生活与实在」第 2 站 · 纯 HTML/CSS/JS,零依赖</footer>
+
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+/* ================= 模型数据 ================= */
+/* 昔勒尼式:三次强刺激,峰值因耐受性递减 */
+const KINETIC = [
+  { t: 9.0, amp: 0.95, w: 0.85, label: '大餐' },
+  { t: 14.5, amp: 0.72, w: 0.85, label: '购物' },
+  { t: 20.0, amp: 0.55, w: 1.0, label: '派对' }
+];
+/* 伊壁鸠鲁式:一个稳定底 + 几段安静的好 */
+const KATA = {
+  base: 0.34,
+  events: [
+    { t: 8.0, amp: 0.10, w: 2.0, label: '和朋友早饭' },
+    { t: 12.5, amp: 0.08, w: 2.2, label: '午后散步' },
+    { t: 18.0, amp: 0.11, w: 2.0, label: '读书' }
+  ]
+};
+const HOURS = 24;
+
+function kineticAt(t) {
+  let v = 0;
+  KINETIC.forEach(e => { v += e.amp * Math.exp(-Math.pow((t - e.t) / e.w, 2)); });
+  return v;
+}
+function kataAt(t) {
+  let v = KATA.base;
+  KATA.events.forEach(e => { v += e.amp * Math.exp(-Math.pow((t - e.t) / e.w, 2)); });
+  return v;
+}
+function integrate(fn) {
+  const N = 480, h = HOURS / N;
+  let sum = 0;
+  for (let i = 0; i < N; i++) sum += fn((i + 0.5) * h) * h;
+  return sum;
+}
+
+/* ================= 第 02 章:快乐预算 ================= */
+class BudgetScene {
+  constructor(canvas) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.dpr = 1; this.w = 860; this.h = 320;
+    this.kinetic = null;    // 曲线可见性
+    this.kata = null;
+    this.progress = 0;      // 0→1 描线动画
+    this.areaK = 0; this.areaKa = 0;
+    this.peakK = 0; this.peakKa = 0;
+    this.resize();
+    window.addEventListener('resize', () => this.resize());
+  }
+  resize() {
+    const parent = this.canvas.parentElement;
+    const cw = parent ? parent.clientWidth : 860;
+    const W = Math.round(clamp(cw, 300, 940));
+    const H = Math.round(clamp(W * 0.38, 210, 340));
+    const dpr = window.devicePixelRatio || 1;
+    this.w = W; this.h = H; this.dpr = dpr;
+    this.canvas.width = Math.round(W * dpr);
+    this.canvas.height = Math.round(H * dpr);
+    this.canvas.style.width = W + 'px';
+    this.canvas.style.height = H + 'px';
+  }
+  run(mode) {
+    if (mode === 'kinetic') {
+      this.kinetic = true;
+      this.areaK = integrate(kineticAt);
+      this.peakK = 0.95;
+    } else {
+      this.kata = true;
+      this.areaKa = integrate(kataAt);
+      this.peakKa = 0.34 + 0.11;
+    }
+    this.progress = 0;
+    return { area: mode === 'kinetic' ? this.areaK : this.areaKa, peak: mode === 'kinetic' ? this.peakK : this.peakKa };
+  }
+  reset() {
+    this.kinetic = null; this.kata = null; this.progress = 0;
+    this.areaK = 0; this.areaKa = 0; this.peakK = 0; this.peakKa = 0;
+  }
+  update(dt) {
+    if (this.progress < 1) this.progress = Math.min(1, this.progress + dt * 1.1);
+  }
+  draw() {
+    const c = this.ctx;
+    c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    c.clearRect(0, 0, this.w, this.h);
+    const padL = 46, padR = 20, padT = 26, padB = 34;
+    const plotW = this.w - padL - padR, plotH = this.h - padT - padB;
+    const xOf = t => padL + (t / HOURS) * plotW;
+    const yOf = v => padT + (1 - clamp(v, 0, 1)) * plotH;
+    /* 网格与坐标轴 */
+    c.strokeStyle = 'rgba(224,122,154,.12)'; c.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const y = padT + (plotH / 4) * i;
+      c.beginPath(); c.moveTo(padL, y); c.lineTo(padL + plotW, y); c.stroke();
+    }
+    c.strokeStyle = 'rgba(224,122,154,.28)';
+    c.beginPath(); c.moveTo(padL, padT); c.lineTo(padL, padT + plotH); c.lineTo(padL + plotW, padT + plotH); c.stroke();
+    /* 刻度 */
+    c.font = '600 10px ui-monospace,Consolas,monospace';
+    c.fillStyle = 'rgba(123,104,128,.9)'; c.textAlign = 'center'; c.textBaseline = 'top';
+    for (let hh = 0; hh <= 24; hh += 6) c.fillText(hh + 'h', xOf(hh), padT + plotH + 8);
+    c.textAlign = 'right'; c.textBaseline = 'middle';
+    ['1.0', '0.75', '0.5', '0.25', '0'].forEach((lab, i) => {
+      c.fillText(lab, padL - 8, padT + (plotH / 4) * i);
+    });
+    /* 曲线(带描线动画;不用 Path2D,兼容性更好) */
+    const drawCurve = (fn, color, fill) => {
+      const upto = HOURS * this.progress;
+      if (fill && upto > 0) {
+        c.beginPath();
+        c.moveTo(xOf(0), padT + plotH);
+        for (let t = 0; t <= upto; t += 0.1) c.lineTo(xOf(t), yOf(fn(t)));
+        c.lineTo(xOf(upto), padT + plotH);
+        c.closePath();
+        c.fillStyle = fill; c.fill();
+      }
+      c.beginPath();
+      let started = false;
+      for (let t = 0; t <= upto; t += 0.1) {
+        const x = xOf(t), y = yOf(fn(t));
+        if (!started) { c.moveTo(x, y); started = true; } else c.lineTo(x, y);
+      }
+      c.strokeStyle = color; c.lineWidth = 2.2; c.lineJoin = 'round'; c.stroke();
+    };
+    if (this.kinetic) drawCurve(kineticAt, '#e07a9a', 'rgba(224,122,154,.14)');
+    if (this.kata) drawCurve(kataAt, '#8fc0a9', 'rgba(143,192,169,.14)');
+    /* 图例 */
+    c.textAlign = 'left'; c.textBaseline = 'top';
+    c.font = '600 11px "PingFang SC","Microsoft YaHei",sans-serif';
+    if (this.kinetic) { c.fillStyle = '#e07a9a'; c.fillText('● 昔勒尼式', padL + 6, padT - 16); }
+    if (this.kata) { c.fillStyle = '#8fc0a9'; c.fillText('● 伊壁鸠鲁式', padL + 96, padT - 16); }
+    /* 尖峰标注 */
+    if (this.kinetic && this.progress > 0.5) {
+      c.font = '600 10px ui-monospace,Consolas,monospace';
+      c.fillStyle = 'rgba(224,122,154,.85)';
+      KINETIC.forEach(e => { c.fillText(e.label, xOf(e.t), yOf(kineticAt(e.t)) - 14); });
+    }
+  }
+}
+const budget = new BudgetScene($('#he-canvas'));
+const heStatus = $('#he-status');
+const heDone = $('#he-done');
+
+function heShowMeters() {
+  if (budget.kinetic) {
+    $('#he-meter-k').classList.remove('off');
+    $('#he-area-k').textContent = budget.areaK.toFixed(1);
+    $('#he-peak-k').textContent = '峰值 ' + budget.peakK.toFixed(2) + ' · 三次尖峰,峰值递减';
+  }
+  if (budget.kata) {
+    $('#he-meter-ka').classList.remove('off');
+    $('#he-area-ka').textContent = budget.areaKa.toFixed(1);
+    $('#he-peak-ka').textContent = '峰值 ' + budget.peakKa.toFixed(2) + ' · 低平但不断';
+  }
+  if (budget.kinetic && budget.kata) {
+    heDone.hidden = false;
+    const win = budget.areaKa > budget.areaK ? '伊壁鸠鲁式' : '昔勒尼式';
+    heStatus.className = 'status ok';
+    heStatus.textContent = '总快乐量:昔勒尼 ' + budget.areaK.toFixed(1) + ' · 伊壁鸠鲁 ' + budget.areaKa.toFixed(1) + ' —— 面积更大的那个是「' + win + '」。';
+  }
+}
+$('#he-kinetic').onclick = () => {
+  const r = budget.run('kinetic');
+  heStatus.className = 'status bad';
+  heStatus.textContent = '昔勒尼式的一天:三次尖峰,峰值分别为 0.95 / 0.72 / 0.55 —— 同样的刺激,效果在递减。';
+  heShowMeters();
+  return r;
+};
+$('#he-kata').onclick = () => {
+  const r = budget.run('kata');
+  heStatus.className = 'status ok';
+  heStatus.textContent = '伊壁鸠鲁式的一天:几乎没有尖峰,但有一条稳定的底(不痛、不焦虑)。';
+  heShowMeters();
+  return r;
+};
+$('#he-reset').onclick = () => {
+  budget.reset();
+  heDone.hidden = true;
+  $('#he-meter-k').classList.add('off');
+  $('#he-meter-ka').classList.add('off');
+  $('#he-area-k').textContent = '—';
+  $('#he-area-ka').textContent = '—';
+  $('#he-peak-k').textContent = '峰值 —';
+  $('#he-peak-ka').textContent = '峰值 —';
+  heStatus.className = 'status';
+  heStatus.textContent = '先选一种日子过过看。';
+};
+
+/* ================= 第 07 章:小测验 ================= */
+const QUIZ = [
+  { q: '享乐主义的核心主张是?', opts: ['越多刺激越好', '快乐是唯一内在的善,其它东西只在能带来快乐时有价值', '应该避免一切痛苦', '道德比快乐重要'], ans: 1, explain: '注意它说的是"内在的善"——财富、名声、德性都只是工具性的。这跟"纵欲"不是一回事。' },
+  { q: '伊壁鸠鲁说的"快乐"主要指什么?', opts: ['强烈的感官刺激', '身体无痛 + 心灵无扰(aponia + ataraxia)', '财富自由', '名声与荣誉'], ans: 1, explain: '这是静态快乐(katastematic)。所以最快乐的人不是吃最多的人,而是需求最少的人。' },
+  { q: '昔勒尼派与伊壁鸠鲁派的根本分歧在?', opts: ['一个信神一个不信', '快乐是"运动的强刺激"还是"静态的无痛"', '一个主张纵欲一个主张禁欲', '一个是古希腊的一个是罗马的'], ans: 1, explain: '两派都以快乐为最高善,但一个追求当下强烈的运动性快乐,一个追求安稳持久的静态快乐——结论完全相反。' },
+  { q: '快乐预算实验里,为什么伊壁鸠鲁式的总面积更大?', opts: ['因为它峰值更高', '因为稳定而持续的底面积,加起来超过短促的尖峰', '因为算错了', '因为昔勒尼式不快乐'], ans: 1, explain: '三次尖峰各只有几十分钟,而一条稳定的底会累积 24 小时。峰值高不等于总量多。' },
+  { q: '享乐主义最被接受的批评是什么?', opts: ['它太禁欲了', '快乐能不能被测量和比较(我的快乐与你的快乐能相加吗)', '它不关心友谊', '它否定了道德'], ans: 1, explain: '这是功利主义至今卡住的地方;诺齐克的"经验机器"也追问:如果快乐之外还有我们在意的东西,那享乐主义就不完整。' }
+];
+let qi = 0, qscore = 0;
+function quizRender() {
+  const wrap = $('#quiz-card');
+  if (qi >= QUIZ.length) {
+    wrap.innerHTML = '<div class="quiz-done"><div class="big">' + (qscore === QUIZ.length ? '🍇' : qscore >= 3 ? '🙂' : '💪') + '</div><h3>得分:' + qscore + ' / ' + QUIZ.length + '</h3><p>' + (qscore === QUIZ.length ? '满分。现在你知道了:享乐主义是一道算术题。' : qscore >= 3 ? '不错!回去把两派的分歧再看一遍。' : '别急,记住一句:峰值高不等于总量多。') + '</p><button class="btn primary" id="quiz-restart">再测一次</button></div>';
+    $('#quiz-restart').onclick = () => { qi = 0; qscore = 0; quizRender(); };
+    return;
+  }
+  const item = QUIZ[qi];
+  wrap.innerHTML = '<div class="quiz-q"><span class="qno">第 ' + (qi + 1) + ' 题</span><h3>' + item.q + '</h3></div><div class="quiz-opts" id="quiz-opts"></div><div class="quiz-fb" id="quiz-fb"></div><button class="btn" id="quiz-next" style="display:none">下一题 →</button>';
+  const opts = $('#quiz-opts');
+  item.opts.forEach((t, i) => {
+    const b = document.createElement('button');
+    b.className = 'opt';
+    b.textContent = String.fromCharCode(65 + i) + '. ' + t;
+    b.onclick = () => {
+      if (b.dataset.locked) return;
+      opts.querySelectorAll('.opt').forEach(o => o.dataset.locked = '1');
+      if (i === item.ans) qscore++;
+      opts.querySelectorAll('.opt').forEach((o, j) => o.classList.add(j === item.ans ? 'correct' : 'wrong'));
+      $('#quiz-fb').innerHTML = '<div class="fb ' + (i === item.ans ? 'good' : 'bad') + '">' + (i === item.ans ? '✅ 正确!' : '❌ 不对哦') + '<p>' + item.explain + '</p></div>';
+      const next = $('#quiz-next');
+      next.style.display = '';
+      next.textContent = qi === QUIZ.length - 1 ? '看结果 🏁' : '下一题 →';
+    };
+    opts.appendChild(b);
+  });
+  $('#quiz-next').onclick = () => { qi++; quizRender(); };
+}
+quizRender();
+
+/* ================= 导航与主循环 ================= */
+const CHAPTERS = $$('.chapter');
+let cur = 0;
+const navDots = $('#nav-dots');
+CHAPTERS.forEach((_, i) => {
+  const b = document.createElement('button');
+  b.className = 'dot';
+  b.textContent = i;
+  b.title = '第 ' + i + ' 节';
+  b.onclick = () => go(i);
+  navDots.appendChild(b);
+});
+function go(i) {
+  cur = clamp(i, 0, CHAPTERS.length - 1);
+  CHAPTERS.forEach((c, idx) => c.classList.toggle('active', idx === cur));
+  $$('#nav-dots .dot').forEach((d, idx) => {
+    d.classList.toggle('on', idx === cur);
+    d.classList.toggle('done', idx < cur);
+  });
+  $('#prev-btn').disabled = cur === 0;
+  $('#next-btn').disabled = cur === CHAPTERS.length - 1;
+  $('#prog-fill').style.width = ((cur + 1) / CHAPTERS.length * 100) + '%';
+  $('#prog-text').textContent = (cur + 1) + ' / ' + CHAPTERS.length;
+  scrollTo({ top: 0, behavior: 'smooth' });
+  if (cur === 2) { budget.resize(); budget.draw(); }
+}
+$('#prev-btn').onclick = () => go(cur - 1);
+$('#next-btn').onclick = () => go(cur + 1);
+addEventListener('keydown', e => {
+  const t = e.target;
+  if (t && (t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA')) return;
+  if (e.key === 'ArrowRight') go(cur + 1);
+  if (e.key === 'ArrowLeft') go(cur - 1);
+});
+
+let lastTs = 0;
+function loop(ts) {
+  if (!lastTs) lastTs = ts;
+  const dt = Math.min(0.05, (ts - lastTs) / 1000);
+  lastTs = ts;
+  if (cur === 2) { budget.update(dt); budget.draw(); }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+go(0);
+
+/* 暴露给调试与自检 */
+window.__he = {
+  go, getCur: () => cur,
+  budget, KINETIC, KATA,
+  kineticAt, kataAt, integrate,
+  runMotion: () => $('#he-kinetic').onclick(),
+  runRest: () => $('#he-kata').onclick(),
+  reset: () => $('#he-reset').onclick()
+};
+document.body.dataset.ready = '1';
+</script>
+</body>
+</html>

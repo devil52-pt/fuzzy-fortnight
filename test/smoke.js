@@ -210,7 +210,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   const st = ii.state();
   check('sky canvas sized from viewport', st.w === 1280 && st.h === 800);
-  check('starfield built (110 + 55 = 165)', st.count === 165);
+  check('starfield built (120 + 60 = 180)', st.count === 180);
   check('motion not reduced by default', st.reduce === false);
   check('sky loop running', ii.getRaf() !== null);
 
@@ -221,8 +221,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   // 星体与链接
   const starsEls = documentObj.querySelectorAll('.star');
   const lines = documentObj.querySelectorAll('.lk');
-  check('six star links rendered', starsEls.length === 6);
-  check('five constellation lines rendered', lines.length === 5);
+  check('nine star links rendered', starsEls.length === 9);
+  check('nine constellation lines rendered', lines.length === 9);
 
   const hrefs = {};
   starsEls.forEach(a => { hrefs[a.dataset.key] = a.href; });
@@ -232,9 +232,12 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   check('star ni -> nihilism/', hrefs.ni === 'nihilism/index.html');
   check('star ex -> existentialism/', hrefs.ex === 'existentialism/index.html');
   check('star ab -> absurdism/', hrefs.ab === 'absurdism/index.html');
+  check('star he -> hedonism/', hrefs.he === 'hedonism/index.html');
+  check('star pe -> pessimism/', hrefs.pe === 'pessimism/index.html');
+  check('star ide -> idealism/', hrefs.ide === 'idealism/index.html');
 
   const lineKeys = lines.map(l => l.dataset.a + '-' + l.dataset.b).sort().join(',');
-  check('five meaningful relations wired', lineKeys === 'ex-ab,ni-ab,ni-ex,st-ni,tc-gp');
+  check('nine meaningful relations wired', lineKeys === 'ex-ab,he-st,ide-ex,ni-ab,ni-ex,pe-he,pe-ni,st-ni,tc-gp');
 
   // 悬停高亮 + 关系说明
   const tcStar = starsEls.find(a => a.dataset.key === 'tc');
@@ -249,7 +252,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const relDefault = byId('relation').textContent;
   fire(niStar, 'mouseenter');
   const niOn = lines.filter(l => l.classList.contains('on'));
-  check('hovering 虚无主义 lights its three relations', niOn.length === 3 &&
+  check('hovering 虚无主义 lights its four relations', niOn.length === 4 &&
     niOn.every(l => l.dataset.a === 'ni' || l.dataset.b === 'ni'));
   check('relation notes appear while hovering', byId('relation').textContent.indexOf('回应') >= 0);
   fire(niStar, 'mouseleave');
@@ -261,12 +264,13 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   // 第二屏作品卡
   const works = documentObj.querySelectorAll('.work');
-  check('six work cards rendered', works.length === 6);
+  check('nine work cards rendered', works.length === 9);
   const enterHrefs = [];
   works.forEach(w => { const a = filterByClass(w, 'enter')[0]; if (a) enterHrefs.push(a.href); });
-  check('six "enter" links present', enterHrefs.length === 6);
-  check('enter links point at all six subsites',
-    ['twos-complement', 'grandfather-paradox', 'stoicism', 'nihilism', 'existentialism', 'absurdism']
+  check('nine "enter" links present', enterHrefs.length === 9);
+  check('enter links point at all nine subsites',
+    ['twos-complement', 'grandfather-paradox', 'stoicism', 'nihilism', 'existentialism',
+     'absurdism', 'pessimism', 'hedonism', 'idealism']
       .every(n => enterHrefs.indexOf(n + '/index.html') >= 0));
   check('two cluster groups rendered', documentObj.querySelectorAll('.group').length === 2);
 
@@ -277,7 +281,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   let resizeErr = '';
   try { ii.resize(); } catch (e) { resizeErr = e.message; }
-  check('resize rebuilds starfield' + (resizeErr ? ' [' + resizeErr + ']' : ''), resizeErr === '' && ii.state().count === 165);
+  check('resize rebuilds starfield' + (resizeErr ? ' [' + resizeErr + ']' : ''), resizeErr === '' && ii.state().count === 180);
 
   documentObj.hidden = true;
   fireDoc('visibilitychange');

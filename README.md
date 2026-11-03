@@ -1,110 +1,134 @@
 # 反直觉研究所
 
-> 三个用错直觉就想不通的知识点 —— 每一个都配了一台**能上手操作**的模型。
+> 九个用错直觉就想不通的知识点 —— 每一个都配了一台**能上手操作**的模型。
 
-统一首页(星图门厅)+ 三个独立的交互式动画站点,全部是**单文件、零依赖**的静态网页。
+统一首页(星图门厅)+ 九个独立的交互式动画站点。全部是 **单文件、零依赖** 的静态网页,
+双击即可离线打开,不需要服务器、不需要安装任何东西。
 
 ---
 
 ## 目录结构
 
 ```
-fuzzy-fortnight/                    ← 本仓库根目录(部署后即为网站根)
-├── index.html                      ← 统一首页「反直觉研究所」
+fuzzy-fortnight/                    ← 仓库根目录(部署后即网站根)
+├── index.html                      ← 统一首页「反直觉研究所」(9 星关系图)
 ├── README.md
-├── test/
-│   └── smoke.js                    ← 首页自检(需 Node,零第三方依赖)
-├── twos-complement/index.html      ← ① 补码游乐场
-├── grandfather-paradox/index.html  ← ② 祖父悖论 · 时间线实验室
-└── stoicism/index.html             ← ③ 斯多葛主义 · 柱廊下的操作手册
+├── test/                           ← 10 个自检脚本(自带 DOM/Canvas 桩,零依赖)
+│   ├── twos-complement.js
+│   ├── grandfather-paradox.js
+│   ├── stoicism.js
+│   ├── nihilism.js
+│   ├── existentialism.js
+│   ├── absurdism.js
+│   ├── pessimism.js
+│   ├── hedonism.js
+│   ├── idealism.js
+│   └── smoke.js                    ← 首页自检
+├── twos-complement/index.html      ← 01 补码游乐场
+├── grandfather-paradox/index.html  ← 02 祖父悖论 · 时间线实验室
+├── stoicism/index.html             ← 03 斯多葛主义 · 柱廊下的操作手册
+├── nihilism/index.html             ← 04 虚无主义 · 地基抽离实验室
+├── existentialism/index.html       ← 05 存在主义 · 轮廓自绘实验室
+├── absurdism/index.html            ← 06 荒诞主义 · 西西弗斯实验室
+├── pessimism/index.html            ← 07 悲观主义 · 欲望钟摆实验室
+├── hedonism/index.html             ← 08 享乐主义 · 快乐预算实验室
+└── idealism/index.html             ← 09 观念论 · 感官剥离实验室
 ```
 
-> ✅ 上面三个子目录**已就位**(每个都含 `index.html` 与 `README.md`)。
-> 本地双击 `index.html` 就能直接点进三个站 —— 本地结构与部署后的线上结构完全一致。
+> ⚠️ **根目录的 `index.html` 就是网站首页**。九个站点必须放在各自的子目录里,
+> 否则会把首页顶掉(这是最容易犯的错)。
 
-## 三个作品
+## 九个站点
+
+### 硬知识 · 直觉用错就想不通
 
 | # | 站点 | 知识点 | 规模 | 核心交互 |
 |---|------|--------|------|----------|
 | 01 | 补码游乐场 | 计算机如何表示负数 | 9 节 / 5 分钟 | Canvas 数字钟表、位翻转动画、4/8/16 位转换器、溢出绕圈、减法即加法 |
-| 02 | 祖父悖论 · 时间线实验室 | 时间的自指矛盾 | 10 节 / 6 分钟 | 拖拽「你」回到 1945 年扣动扳机、因果链逐节熄灭、自洽性原则击杀实验、时间线分叉 |
-| 03 | 斯多葛主义 · 柱廊下的操作手册 | 控制二分法 · 判断与情绪 | 10 节 / 7 分钟 | 可控/不可控分类器、情绪仪表、德性天平、消极想象、俯瞰视角 |
+| 02 | 祖父悖论 · 时间线实验室 | 时间的自指矛盾 | 10 节 / 6 分钟 | 拖拽「你」回到 1945 年扣动扳机、因果链逐节熄灭、自洽性原则、时间线分叉 |
+
+### 意义与生活 · 没有答案的时候怎么办
+
+| # | 站点 | 知识点 | 规模 | 核心交互 |
+|---|------|--------|------|----------|
+| 03 | 斯多葛主义 | 控制二分法 · 判断与情绪 | 10 节 / 7 分钟 | 可控/不可控分类器、情绪仪表、德性天平、消极想象、俯瞰视角 |
+| 04 | 虚无主义 | 没有内在意义 | 9 节 / 7 分钟 | 三层区分、信念地基抽离、祛魅时间线、三句话术检验、五条岔路 |
+| 05 | 存在主义 | 存在先于本质 | 9 节 / 8 分钟 | 裁纸刀 vs 人、六个选择画出轮廓(自欺 = 虚线)、他人即地狱 |
+| 06 | 荒诞主义 | 荒诞是关系,不是结论 | 9 节 · 8 分钟 | 两个开关合成"荒诞"、推三次西西弗斯的石头、三条路选一 |
+| 07 | 悲观主义 | 痛苦与无聊之间摆动 | 9 节 / 8 分钟 | 欲望钟摆(满足只停 0.3 秒)、贝纳塔的四格不对称论证 |
+| 08 | 享乐主义 | 快乐是唯一的善? | 9 节 / 7 分钟 | 24 小时快乐曲线,昔勒尼(尖峰)vs 伊壁鸠鲁(低平持久)的面积对比 |
+| 09 | 观念论 | 只能认识现象 | 9 节 / 8 分钟 | 感官剥离:颜色 → 灰度 → 物理量 → 物自体黑盒;三观点对照 |
+
+**首页星图上的连线是有语义的** —— 悬停任意一颗星,下方会显示它与其他站点的真实关系:
+
+- 补码 ↔ 祖父悖论:同属「直觉失效」类
+- 斯多葛 → 虚无主义:斯多葛预设宇宙有理性秩序,虚无主义抽掉的正是这个前提
+- 虚无主义 → 存在主义:回应一,意义由选择创造
+- 虚无主义 → 荒诞主义:回应二,保持张力、不填补
+- 存在主义 ↔ 荒诞主义:起点相同、处方相反
+- 悲观主义 → 虚无主义:叔本华的结论被尼采称为「虚无主义的预备」
+- 悲观主义 ↔ 享乐主义:同一架苦乐天平的两端
+- 享乐主义 ↔ 斯多葛:都主张简朴,一个把快乐当目的、一个把德性当目的
+- 观念论 → 存在主义:康德的现象/物自体,经现象学传到存在主义
 
 ## 本地查看
 
-**直接双击 `fuzzy-fortnight\index.html`** 即可,三颗星和「进入」按钮都能正常跳转
-(本地目录结构 = 线上结构:`twos-complement/`、`grandfather-paradox/`、`stoicism/`)。
+直接双击 `index.html` 即可(九个站点同理)。
 
-想看更接近线上的效果,也可以在 `fuzzy-fortnight` 目录里起一个本地服务:
-
-```powershell
-cd E:\AI_Assistant_Hub\DSH\fuzzy-fortnight
-python -m http.server 8000      # 然后浏览器打开 http://localhost:8000
-```
-
-> ⚠️ **维护提醒**:三个站现在各有**两份**副本 —— 原始目录
-> (`DSH\twos-complement-playground\`、`DSH\grandfather-paradox\`、`DSH\stoicism\`)
-> 和合集子目录(`DSH\fuzzy-fortnight\...`)。
-> 以后要改内容,**请改合集子目录里的那份**(那才是会上传的),否则本地与线上会不一致。
-
-## 第一步:目录已就位(附重建方法)
-
-三个子目录已经就位,每个都含 `index.html` 与 `README.md`:
-
-```
-twos-complement/          grandfather-paradox/          stoicism/
-```
-
-如果以后需要重建(比如换机器),有三种办法:
-
-**A. 复制命令**(目录名最整齐)
+想看更接近线上的效果,也可以在仓库根目录起一个本地服务:
 
 ```powershell
-$src = "E:\AI_Assistant_Hub\DSH"; $dst = "$src\fuzzy-fortnight"
-New-Item -ItemType Directory -Force "$dst\twos-complement","$dst\grandfather-paradox","$dst\stoicism" | Out-Null
-Copy-Item "$src\twos-complement-playground\index.html" "$dst\twos-complement\index.html"       -Force
-Copy-Item "$src\grandfather-paradox\index.html"        "$dst\grandfather-paradox\index.html" -Force
-Copy-Item "$src\stoicism\index.html"                   "$dst\stoicism\index.html"            -Force
+python -m http.server 8000      # 然后打开 http://localhost:8000
 ```
 
-**B. 资源管理器**:手动新建三个同名文件夹,把各站的 `index.html` 复制进去。
+## 自检
 
-**C. 文件夹改名**:把 `twos-complement-playground` 重命名为 `twos-complement`,
-上传时直接拖这三个文件夹(不需要复制)。
-
-## 第二步:部署到 GitHub Pages
-
-1. 浏览器登录 GitHub,打开仓库 **https://github.com/devil52-pt/fuzzy-fortnight**
-2. 点 **Add file → Upload files**
-3. 在资源管理器打开 `E:\AI_Assistant_Hub\DSH\fuzzy-fortnight`,把里面的
-   `index.html`、`README.md`、`test`、`twos-complement`、`grandfather-paradox`、`stoicism`
-   **一起拖进上传区域**(GitHub 会保留文件夹层级)
-4. 点 **Commit changes**
-5. 仓库页 **Settings → 左侧 Pages**
-   - Source:**Deploy from a branch**
-   - Branch:**`main`** / **`/ (root)`** → **Save**
-6. 等 1~3 分钟,访问:
-
-   **https://devil52-pt.github.io/fuzzy-fortnight/**
-
-   → 三个站分别位于 `/twos-complement/`、`/grandfather-paradox/`、`/stoicism/`
-
-> 网页拖拽上传有个已知限制:**不能上传空文件夹**。所以请确保三个子目录里已经有 `index.html` 再拖。
-
-## 自检脚本
-
-`test/smoke.js` 内置最小 DOM 桩与 Canvas 2D 桩,不需要安装任何依赖:
+`test/` 下有 10 个自检脚本,每个都内置最小 DOM 桩与 Canvas 2D 桩,**不需要安装任何依赖**:
 
 ```powershell
-node test\smoke.js
+cd fuzzy-fortnight
+foreach ($t in @('twos-complement','grandfather-paradox','stoicism','smoke','nihilism',
+                 'existentialism','absurdism','pessimism','hedonism','idealism')) {
+  node "test\$t.js"
+}
 ```
 
-它校验首页的:内联脚本语法、星野初始化(165 个星点)、三颗星体与链接路径、
-连线高亮交互、第二屏三张作品卡与「进入」链接、后台暂停逻辑等。
+或者直接双击工作区根目录的 `run-tests.cmd`(会把结果写进 `test-results.txt`)。
+
+当前状态:**10 个测试 · 461 项断言 · 全部通过**。
+覆盖范围:内联脚本语法、页面初始化、Canvas 场景绘制、各站核心交互状态机、测验流程、键盘导航、rAF 主循环稳定性。
+
+## 部署到 GitHub Pages
+
+1. **修正目录结构**:确认根目录的 `index.html` 是**合集首页**,九个站点在各自子目录里
+2. 上传:`Add file → Upload files`,把 `index.html`、`README.md`、`test` 和九个站点文件夹
+   **一起拖进去**(GitHub 会保留文件夹层级;**不能上传空文件夹**)
+3. 开 Pages:`Settings → Pages → Deploy from a branch → main / (root) → Save`
+4. 等 1~3 分钟,访问:
+
+   ```
+   https://<用户名>.github.io/<仓库名>/
+   ```
+
+   每个站点位于该路径下的 `/twos-complement/`、`/grandfather-paradox/`…… 以此类推
+5. **上线后把每个入口都点一遍**——本地能打开 ≠ 线上能打开(路径大小写、目录层级都可能出问题)
+
+> 如果仓库改名为 `<用户名>.github.io`,网址会变成 `https://<用户名>.github.io/`(**最干净的形式**,
+> 没有仓库名后缀)。改名只用网页操作:`Settings → Repository name → Rename`。
+> 代码里全是相对路径,**不需要改任何代码**。
 
 ## 设计说明
 
-- **视觉方向:星图档案** —— 三个知识点是三颗星(青 / 紫 / 金,分别对应三个站的主色),标题渐变也由这三色构成
-- **动效强度:中等** —— 星野视差 + 星体点亮 + 悬停浮出信息卡;不做粒子爆炸、鼠标拖尾、音效
-- **移动端** —— 视差整体关闭,星图改为三张可点卡片(无悬停依赖)
-- **无障碍** —— 星体是原生 `<a>`,可 Tab 聚焦、Enter 进入;`prefers-reduced-motion` 下全部动效降级为静态星图
+- **首页:星图档案** —— 九个知识点是九颗星(各自沿用该站主色),两簇布局(硬知识 / 意义与生活),
+  连线表示真实的思想关系
+- **动效强度:中等** —— 星野视差 + 星体点亮 + 悬停关系说明;不做粒子爆炸、鼠标拖尾、音效
+- **移动端** —— 视差关闭,星图改为九张可点卡片(不依赖悬停)
+- **无障碍** —— 星体是原生 `<a>`,可 Tab 聚焦、Enter 进入;`prefers-reduced-motion` 下全部动效降级为静态
+- **每个站** —— 9~10 个章节、圆点导航、`←`/`→` 键切章、独立自检脚本
+
+## 内容出处
+
+爱比克泰德《手册》/ 马可·奥勒留《沉思录》/ 塞内卡书信 / 尼采《快乐的科学》§125 / 陀思妥耶夫斯基《卡拉马佐夫兄弟》/
+萨特《存在主义是一种人道主义》《存在与虚无》/ 加缪《西西弗斯神话》/ 叔本华《作为意志和表象的世界》/
+贝纳塔《胜过从未存在》/ 伊壁鸠鲁《致美诺寇的信》/ 柏拉图《理想国》卷七 / 贝克莱《人类知识原理》/
+康德《纯粹理性批判》/ 波伏娃《第二性》
